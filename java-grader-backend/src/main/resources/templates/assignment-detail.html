@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Assignment Detail - Java Code Grader</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#4F46E5",
+              "primary-dark": "#3730A3",
+              "page-bg": "#F7F8FA",
+              "card-bg": "#FFFFFF",
+              "text-main": "#0F172A",
+              "text-sub": "#64748B",
+              line: "#E5E7EB",
+              success: "#059669",
+              warning: "#D97706",
+              danger: "#DC2626",
+              info: "#2563EB",
+              violetsoft: "#F5F3FF",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            boxShadow: {
+              soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
+            },
+            borderRadius: {
+              xl: "14px",
+              "2xl": "18px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 500,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      
+      /* Custom Premium Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #94a3b8;
+      }
+      
+      /* Dark Scrollbar for Sidebar */
+      .dark-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #334155;
+      }
+      .dark-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: #475569;
+      }
+    </style>
+  </head>
+
+  <body class="bg-page-bg text-text-main">
+    <div class="flex min-h-screen bg-page-bg">
+      <!-- Sidebar -->
+      <aside
+        class="hidden lg:flex w-72 flex-col border-r border-slate-800 bg-slate-950 text-white fixed inset-y-0 left-0 z-50 h-screen overflow-y-auto dark-scrollbar shadow-2xl lg:shadow-none"
+      >
+        <div class="px-6 py-6 border-b border-slate-800 sticky top-0 bg-slate-950 z-10 transition-colors">
+          <a href="/" class="flex items-center gap-3">
+            <div
+              class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
+            >
+              <span class="material-symbols-outlined text-white">terminal</span>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold tracking-tight">
+                Java Code Grader
+              </h1>
+              <p class="text-xs text-slate-400">Teacher workspace</p>
+            </div>
+          </a>
+        </div>
+
+        <nav class="flex-1 px-4 py-5 space-y-1">
+          <a
+            href="/"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+          >
+            <span class="material-symbols-outlined">dashboard</span>
+            Dashboard
+          </a>
+
+          <a
+            href="/create-assignment"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+          >
+            <span class="material-symbols-outlined">add_box</span>
+            Create Assignment
+          </a>
+
+          <a
+            href="/assignment-detail"
+            class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white"
+          >
+            <span class="material-symbols-outlined">assignment</span>
+            Assignment Detail
+          </a>
+
+          <a
+            href="/batch-grading"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+          >
+            <span class="material-symbols-outlined">hub</span>
+            Batch Grading
+          </a>
+
+          <a
+            href="/report"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+          >
+            <span class="material-symbols-outlined">article</span>
+            Reports
+          </a>
+
+          <a
+            href="/exports"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+          >
+            <span class="material-symbols-outlined">download</span>
+            Exports
+          </a>
+        </nav>
+
+        <div class="border-t border-slate-800 p-4">
+          <a
+            href="/login"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+          >
+            <span class="material-symbols-outlined">logout</span>
+            Sign out
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <div class="flex-1 min-w-0 lg:ml-72 flex flex-col min-h-screen">
+        <!-- Topbar -->
+        <header
+          class="sticky top-0 z-40 border-b border-line bg-white/80 backdrop-blur-md shadow-sm transition-all"
+        >
+          <div class="flex items-center justify-between px-5 py-4 sm:px-8">
+            <div class="flex items-center gap-4">
+              <a href="/" class="lg:hidden flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"
+                >
+                  <span class="material-symbols-outlined text-white"
+                    >terminal</span
+                  >
+                </div>
+                <div>
+                  <p class="text-sm font-extrabold tracking-tight">
+                    Java Code Grader
+                  </p>
+                  <p class="text-[11px] text-text-sub">Teacher workspace</p>
+                </div>
+              </a>
+
+              <div class="hidden sm:block">
+                <p
+                  class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
+                >
+                  Assignment Workspace
+                </p>
+                <h2 class="text-lg font-extrabold tracking-tight">
+                  Assignment Detail
+                </h2>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <a
+                href="/"
+                class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-50"
+              >
+                <span class="material-symbols-outlined text-[20px]"
+                  >arrow_back</span
+                >
+                Back
+              </a>
+
+              <div class="hidden sm:flex items-center gap-3 pl-2">
+                <div class="text-right">
+                  <p class="text-xs font-semibold text-text-main">
+                    Dr. Minh Duc
+                  </p>
+                  <p
+                    class="text-[10px] uppercase tracking-wider text-text-sub font-bold"
+                  >
+                    Teacher
+                  </p>
+                </div>
+                <div
+                  class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center border border-line"
+                >
+                  <span class="material-symbols-outlined text-slate-600"
+                    >account_circle</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content -->
+        <main class="p-5 sm:p-8">
+          <!-- Header -->
+          <section class="mb-6">
+            <div
+              class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between"
+            >
+              <div>
+                <div class="flex items-center gap-2 text-sm text-text-sub mb-2">
+                  <a href="/" class="hover:text-primary">Dashboard</a>
+                  <span class="material-symbols-outlined text-[18px]"
+                    >chevron_right</span
+                  >
+                  <span class="font-medium text-text-main"
+                    >Assignment Detail</span
+                  >
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                  <h1
+                    class="text-3xl sm:text-4xl font-extrabold tracking-tight"
+                  >
+                    OOP - Student Management Project
+                  </h1>
+                  <span
+                    class="inline-flex rounded-full bg-violet-50 px-3 py-1 text-[11px] font-bold uppercase text-primary"
+                  >
+                    OOP
+                  </span>
+                  <span
+                    class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info"
+                  >
+                    READY
+                  </span>
+                </div>
+
+                <p class="mt-2 text-sm sm:text-base text-text-sub">
+                  Semester: Spring 2026 · Assignment with multiple problems, ZIP
+                  submissions, plagiarism checking, batch grading, and export
+                  support.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <a
+                  href="/create-assignment"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-slate-50"
+                >
+                  <span class="material-symbols-outlined text-[20px]"
+                    >edit</span
+                  >
+                  Edit Assignment
+                </a>
+
+                <a
+                  href="/batch-grading"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-dark shadow-lg shadow-indigo-200"
+                >
+                  <span class="material-symbols-outlined text-[20px]"
+                    >play_arrow</span
+                  >
+                  Start Grading
+                </a>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- Summary Cards -->
+          <section
+            class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 mb-8"
+          >
+            <div
+              class="group rounded-2xl border border-line bg-card-bg p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-primary/30"
+            >
+              <p
+                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
+              >
+                Problems
+              </p>
+              <h3 class="mt-3 text-3xl font-extrabold tracking-tight">3</h3>
+              <p class="mt-4 text-sm text-text-sub">
+                Configured exercises in this assignment.
+              </p>
+            </div>
+
+            <div
+              class="group rounded-2xl border border-line bg-card-bg p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-primary/30"
+            >
+              <p
+                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
+              >
+                Validated
+              </p>
+              <h3
+                class="mt-3 text-3xl font-extrabold tracking-tight text-success"
+              >
+                42
+              </h3>
+              <p class="mt-4 text-sm text-text-sub">
+                Submission ZIPs passed validation.
+              </p>
+            </div>
+
+            <div
+              class="group rounded-2xl border border-line bg-card-bg p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-primary/30"
+            >
+              <p
+                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
+              >
+                Plagiarism Blocked
+              </p>
+              <h3
+                class="mt-3 text-3xl font-extrabold tracking-tight text-warning"
+              >
+                3
+              </h3>
+              <p class="mt-4 text-sm text-text-sub">
+                Blocked before final grading.
+              </p>
+            </div>
+
+            <div
+              class="group rounded-2xl border border-line bg-card-bg p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-primary/30"
+            >
+              <p
+                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
+              >
+                Completed Reports
+              </p>
+              <h3 class="mt-3 text-3xl font-extrabold tracking-tight text-info">
+                27
+              </h3>
+              <p class="mt-4 text-sm text-text-sub">
+                Detailed report pages generated.
+              </p>
+            </div>
+          </section>
+
+          <!-- Main Grid -->
+          <section class="grid grid-cols-1 gap-8 2xl:grid-cols-[2.5fr_1fr]">
+            <!-- Left Column -->
+            <div class="space-y-8">
+              <!-- Problems & Criteria -->
+              <div
+                id="problems-criteria"
+                class="rounded-2xl border border-line bg-card-bg shadow-soft overflow-hidden transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-slate-300"
+              >
+                <div class="border-b border-line px-6 py-5">
+                  <h3 class="text-lg font-extrabold tracking-tight">
+                    Problems & Criteria
+                  </h3>
+                  <p class="mt-1 text-sm text-text-sub">
+                    Overview of configured problems, grading mode, and
+                    evaluation rules.
+                  </p>
+                </div>
+
+                <div class="p-6 space-y-5">
+                  <div class="rounded-2xl border border-line p-5">
+                    <div
+                      class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+                    >
+                      <div>
+                        <p class="text-sm font-extrabold">
+                          Problem 1 · Class Design Basics
+                        </p>
+                        <p class="mt-1 text-sm text-text-sub">
+                          Entrypoint: <span class="font-mono">Main</span>
+                        </p>
+                      </div>
+                      <span
+                        class="inline-flex w-fit rounded-full bg-violet-50 px-3 py-1 text-[11px] font-bold uppercase text-primary"
+                      >
+                        OOP Rule Enabled
+                      </span>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <div class="rounded-xl bg-slate-50 p-4">
+                        <p
+                          class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                        >
+                          Test Cases
+                        </p>
+                        <p class="mt-2 text-xl font-extrabold">3</p>
+                      </div>
+                      <div class="rounded-xl bg-slate-50 p-4">
+                        <p
+                          class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                        >
+                          Logic Weight
+                        </p>
+                        <p class="mt-2 text-xl font-extrabold text-primary">
+                          60%
+                        </p>
+                      </div>
+                      <div class="rounded-xl bg-slate-50 p-4">
+                        <p
+                          class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                        >
+                          OOP Weight
+                        </p>
+                        <p class="mt-2 text-xl font-extrabold text-info">40%</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="rounded-2xl border border-line p-5">
+                    <p class="text-sm font-extrabold">
+                      Assignment-Level Configuration
+                    </p>
+                    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div class="rounded-xl border border-line p-4">
+                        <p
+                          class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                        >
+                          Output Normalization
+                        </p>
+                        <p class="mt-2 text-sm font-semibold">
+                          TRIM + NORMALIZE_NEWLINE
+                        </p>
+                      </div>
+                      <div class="rounded-xl border border-line p-4">
+                        <p
+                          class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                        >
+                          Plagiarism Threshold
+                        </p>
+                        <p class="mt-2 text-sm font-semibold">70%</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submissions -->
+              <div
+                id="submissions"
+                class="rounded-2xl border border-line bg-card-bg shadow-soft overflow-hidden transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-slate-300"
+              >
+                <div
+                  class="flex flex-col gap-4 border-b border-line px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <h3 class="text-lg font-extrabold tracking-tight">
+                      Submissions
+                    </h3>
+                    <p class="mt-1 text-sm text-text-sub">
+                      Submission ZIP management and current validation/grading
+                      states.
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap gap-3">
+                    <button
+                      class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-50"
+                    >
+                      <span class="material-symbols-outlined text-[20px]"
+                        >upload_file</span
+                      >
+                      Upload ZIP
+                    </button>
+
+                    <a
+                      href="/plagiarism"
+                      class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-50"
+                    >
+                      <span class="material-symbols-outlined text-[20px]"
+                        >shield</span
+                      >
+                      Run Plagiarism
+                    </a>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="min-w-full text-left">
+                    <thead class="bg-slate-50">
+                      <tr>
+                        <th
+                          class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
+                        >
+                          Student ID
+                        </th>
+                        <th
+                          class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
+                        >
+                          File
+                        </th>
+                        <th
+                          class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
+                        >
+                          Validation
+                        </th>
+                        <th
+                          class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
+                        >
+                          Plagiarism
+                        </th>
+                        <th
+                          class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
+                        >
+                          Grading
+                        </th>
+                        <th
+                          class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500 text-right"
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                      <tr class="hover:bg-slate-50/70 transition">
+                        <td class="px-6 py-5 text-sm font-bold">SE16001</td>
+                        <td class="px-6 py-5 text-sm text-text-sub">
+                          se16001_submission.zip
+                        </td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-success"
+                          >
+                            VALIDATED
+                          </span>
+                        </td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info"
+                          >
+                            CLEAR
+                          </span>
+                        </td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-success"
+                          >
+                            DONE
+                          </span>
+                        </td>
+                        <td class="px-6 py-5 text-right">
+                          <a
+                            href="/report"
+                            class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark"
+                          >
+                            View
+                            <span class="material-symbols-outlined text-[18px]"
+                              >arrow_forward</span
+                            >
+                          </a>
+                        </td>
+                      </tr>
+
+                      <tr class="hover:bg-slate-50/70 transition">
+                        <td class="px-6 py-5 text-sm font-bold">SE16002</td>
+                        <td class="px-6 py-5 text-sm text-text-sub">
+                          se16002_submission.zip
+                        </td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-success"
+                          >
+                            VALIDATED
+                          </span>
+                        </td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase text-warning"
+                          >
+                            FLAGGED
+                          </span>
+                        </td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase text-slate-600"
+                          >
+                            QUEUED
+                          </span>
+                        </td>
+                        <td class="px-6 py-5 text-right">
+                          <a
+                            href="/report"
+                            class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark"
+                          >
+                            View
+                            <span class="material-symbols-outlined text-[18px]"
+                              >arrow_forward</span
+                            >
+                          </a>
+                        </td>
+                      </tr>
+
+                      <tr class="hover:bg-slate-50/70 transition">
+                        <td class="px-6 py-5 text-sm font-bold">SE16003</td>
+                        <td class="px-6 py-5 text-sm text-text-sub">
+                          se16003_submission.zip
+                        </td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase text-danger"
+                          >
+                            REJECTED
+                          </span>
+                        </td>
+                        <td class="px-6 py-5 text-sm text-text-sub">—</td>
+                        <td class="px-6 py-5">
+                          <span
+                            class="inline-flex rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase text-danger"
+                          >
+                            FAILED_COMPILE
+                          </span>
+                        </td>
+                        <td class="px-6 py-5 text-right">
+                          <a
+                            href="/report"
+                            class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark"
+                          >
+                            View
+                            <span class="material-symbols-outlined text-[18px]"
+                              >arrow_forward</span
+                            >
+                          </a>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-8 2xl:sticky 2xl:top-[88px] 2xl:self-start">
+              <!-- Quick Actions -->
+              <section
+                class="rounded-2xl border border-line bg-card-bg shadow-soft transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-slate-300"
+              >
+                <div class="border-b border-line px-6 py-5">
+                  <h3 class="text-lg font-extrabold tracking-tight">
+                    Quick Actions
+                  </h3>
+                  <p class="mt-1 text-sm text-text-sub">
+                    Jump to assignment workflows.
+                  </p>
+                </div>
+
+                <div class="p-4 space-y-3">
+                  <a
+                    href="/plagiarism"
+                    class="flex items-center justify-between rounded-xl border border-line px-4 py-4 transition hover:bg-slate-50"
+                  >
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-warning"
+                      >
+                        <span class="material-symbols-outlined">shield</span>
+                      </div>
+                      <div>
+                        <p class="text-sm font-bold">Plagiarism Check</p>
+                        <p class="text-xs text-text-sub">
+                          Configure AST similarity scanning
+                        </p>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-slate-400"
+                      >arrow_forward</span
+                    >
+                  </a>
+
+                  <a
+                    href="/batch-grading"
+                    class="flex items-center justify-between rounded-xl border border-line px-4 py-4 transition hover:bg-slate-50"
+                  >
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-info"
+                      >
+                        <span class="material-symbols-outlined">hub</span>
+                      </div>
+                      <div>
+                        <p class="text-sm font-bold">Batch Grading</p>
+                        <p class="text-xs text-text-sub">
+                          Track K workers and submission status
+                        </p>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-slate-400"
+                      >arrow_forward</span
+                    >
+                  </a>
+
+                  <a
+                    href="/exports"
+                    class="flex items-center justify-between rounded-xl border border-line px-4 py-4 transition hover:bg-slate-50"
+                  >
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-success"
+                      >
+                        <span class="material-symbols-outlined">download</span>
+                      </div>
+                      <div>
+                        <p class="text-sm font-bold">Exports</p>
+                        <p class="text-xs text-text-sub">
+                          CSV gradebook, CSV detail, PDF summary
+                        </p>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-slate-400"
+                      >arrow_forward</span
+                    >
+                  </a>
+                </div>
+              </section>
+
+              <!-- Assignment Summary -->
+              <section
+                class="rounded-2xl border border-line bg-card-bg shadow-soft transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-slate-300"
+              >
+                <div class="border-b border-line px-6 py-5">
+                  <h3 class="text-lg font-extrabold tracking-tight">
+                    Assignment Summary
+                  </h3>
+                  <p class="mt-1 text-sm text-text-sub">
+                    Current grading configuration overview.
+                  </p>
+                </div>
+
+                <div class="p-6 space-y-4">
+                  <div class="rounded-xl bg-slate-50 p-4">
+                    <p
+                      class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                    >
+                      Mode
+                    </p>
+                    <p class="mt-2 text-lg font-extrabold text-primary">OOP</p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="rounded-xl border border-line p-4">
+                      <p
+                        class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                      >
+                        Normalization
+                      </p>
+                      <p class="mt-2 text-sm font-semibold">
+                        TRIM + NORMALIZE_NEWLINE
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl border border-line p-4">
+                      <p
+                        class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
+                      >
+                        Threshold
+                      </p>
+                      <p class="mt-2 text-sm font-semibold">70%</p>
+                    </div>
+                  </div>
+
+                  <a
+                    href="/report"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary-dark"
+                  >
+                    <span class="material-symbols-outlined text-[20px]"
+                      >article</span
+                    >
+                    Open Latest Report
+                  </a>
+                </div>
+              </section>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
