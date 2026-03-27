@@ -1,25 +1,29 @@
 package com.group4.javagrader.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.group4.javagrader.dto.GradingDetailPayload;
 import com.group4.javagrader.dto.ReportDto;
 import com.group4.javagrader.entity.Report;
 import com.group4.javagrader.entity.Submission;
+import com.group4.javagrader.entity.SubmissionStatus;
 import com.group4.javagrader.exception.ResourceNotFoundException;
-import com.group4.javagrader.repository.ReportRepository;
 import com.group4.javagrader.repository.SubmissionRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Service
 public class ReportService {
 
-    private final ReportRepository reportRepository;
     private final SubmissionRepository submissionRepository;
+    private final ObjectMapper objectMapper;
 
-    public ReportService(ReportRepository reportRepository, SubmissionRepository submissionRepository) {
-        this.reportRepository = reportRepository;
+    public ReportService(SubmissionRepository submissionRepository,
+                         ObjectMapper objectMapper) {
         this.submissionRepository = submissionRepository;
+        this.objectMapper = objectMapper;
     }
 
     public ReportDto getReportForSubmission(Long submissionId) {
@@ -32,49 +36,73 @@ public class ReportService {
         return toDto(submission, report);
     }
 
+    public byte[] downloadReport(Long submissionId) {
+        ReportDto report = getReportForSubmission(submissionId);
+        StringBuilder builder = new StringBuilder();
+        builder.append("Assignment: ").append(report.getAssignmentName()).append(System.lineSeparator());
+        builder.append("Student: ").append(report.getStudentId()).append(System.lineSeparator());
+        builder.append("Generated at: ").append(report.getGeneratedAt()).append(System.lineSeparator());
+        builder.append("Score: ").append(report.getTotalScore()).append(" / ").append(report.getMaxScore()).append(System.lineSeparator());
+        builder.append("Plagiarism: ").append(report.getPlagiarismStatus()).append(System.lineSeparator());
+        builder.append(System.lineSeparator()).append("Problems").append(System.lineSeparator());
+        for (ReportDto.ProblemBreakdown problem : report.getProblems()) {
+            builder.append("- ")
+                    .append(problem.getTitle())
+                    .append(": ")
+                    .append(problem.getScore())
+                    .append(" / ")
+                    .append(problem.getMaxScore())
+                    .append(System.lineSeparator());
+        }
+        builder.append(System.lineSeparator()).append("Logs").append(System.lineSeparator());
+        for (String line : report.getLogLines()) {
+            builder.append(line).append(System.lineSeparator());
+        }
+        return builder.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
     private ReportDto toDto(Submission submission, Report report) {
-        List<ReportDto.ProblemBreakdown> problems = Arrays.asList(
-                new ReportDto.ProblemBreakdown("Problem 1 · Class Design", "Encapsulation, constructor, field access", 3.0, 3.0),
-                new ReportDto.ProblemBreakdown("Problem 2 · Inheritance", "Base class usage and overriding behavior", 2.5, 3.0),
-                new ReportDto.ProblemBreakdown("Problem 3 · Collection Operations", "List handling and output formatting", 3.0, 4.0)
-        );
-        List<ReportDto.TestCaseResult> testCases = Arrays.asList(
-                new ReportDto.TestCaseResult("TC-01", "PASS", "User Alice created.", "User Alice created.", 20),
-                new ReportDto.TestCaseResult("TC-02", "PASS", "Invalid input error.", "Invalid input error.", 40),
-                new ReportDto.TestCaseResult("TC-03", "FAIL", "Invalid input error.", "Input not valid", 40),
-                new ReportDto.TestCaseResult("TC-04", "TLE", "Sorted output", "Execution timeout", 10)
-        );
-        List<String> logs = Arrays.asList(
-                "[INFO] Compiling submission: " + submission.getFileName(),
-                "[INFO] javac Main.java Student.java Manager.java",
-                "[INFO] Compilation success.",
-                "[INFO] Running testcase TC-01 ... PASS",
-                "[INFO] Running testcase TC-02 ... PASS",
-                "[INFO] Running testcase TC-03 ... FAIL",
-                "[INFO] Expected: \"Invalid input error.\"",
-                "[INFO] Actual : \"Input not valid\"",
-                "[INFO] Runtime completed in 412 ms."
-        );
-        List<ReportDto.OopViolation> violations = Arrays.asList(
-                new ReportDto.OopViolation("Encapsulation", "Field studentName is public instead of private.", "Minor", -0.5),
-                new ReportDto.OopViolation("Override Annotation", "Missing @Override on overridden method toString().", "Minor", -1.0)
-        );
+        double totalScore = submission.getScore() == null ? 0.0d : submission.getScore();
+        GradingDetailPayload payload = parsePayload(report.getDetailJson(), report.getDetailText());
+
         return new ReportDto(
                 submission.getId(),
                 submission.getAssignment() != null ? submission.getAssignment().getName() : null,
                 submission.getStudentId(),
                 report.getGeneratedAt(),
-                8.5,
+                totalScore,
                 10.0,
-                7,
-                9,
-                violations.size(),
-                "Clear",
-                problems,
-                testCases,
-                violations,
-                logs,
-                "https://example.com/reports/" + submission.getId() + ".pdf"
+                payload.getPassedTestCases(),
+                payload.getTotalTestCases(),
+                payload.getOopViolations().size(),
+                submission.getStatus() == SubmissionStatus.PLAGIARISM_BLOCKED ? "Blocked" : "Clear",
+                payload.getProblems(),
+                payload.getTestCases(),
+                payload.getOopViolations(),
+                payload.getLogLines(),
+                "/api/submissions/" + submission.getId() + "/report/download"
         );
+    }
+
+    private GradingDetailPayload parsePayload(String detailJson, String detailText) {
+        if (detailJson == null || detailJson.isBlank()) {
+            return fallbackPayload(detailText);
+        }
+        try {
+            return objectMapper.readValue(detailJson, GradingDetailPayload.class);
+        } catch (JsonProcessingException exception) {
+            GradingDetailPayload fallback = fallbackPayload(detailText);
+            fallback.getLogLines().add(0, "Failed to parse grading detail payload.");
+            return fallback;
+        }
+    }
+
+    private GradingDetailPayload fallbackPayload(String detailText) {
+        GradingDetailPayload fallback = new GradingDetailPayload();
+        if (detailText == null || detailText.isBlank()) {
+            return fallback;
+        }
+        fallback.setLogLines(List.of(detailText.split("\\R")));
+        return fallback;
     }
 }

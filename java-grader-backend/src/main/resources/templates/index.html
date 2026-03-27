@@ -1,466 +1,97 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Dashboard - Java Code Grader</title>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="fragments/head :: appHead('Dashboard')"></head>
+  <body>
+    <div class="app-shell">
+      <aside th:replace="fragments/sidebar :: appSidebar(${activeSection})"></aside>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              primary: "#4F46E5",
-              "primary-dark": "#3730A3",
-              "page-bg": "#F7F8FA",
-              "card-bg": "#FFFFFF",
-              "text-main": "#0F172A",
-              "text-sub": "#64748B",
-              line: "#E5E7EB",
-              success: "#059669",
-              warning: "#D97706",
-              danger: "#DC2626",
-              info: "#2563EB",
-              violetsoft: "#F5F3FF",
-            },
-            fontFamily: {
-              sans: ["Inter", "sans-serif"],
-            },
-            boxShadow: {
-              soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
-            },
-            borderRadius: {
-              xl: "14px",
-              "2xl": "18px",
-            },
-          },
-        },
-      };
-    </script>
-
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-      }
-      .material-symbols-outlined {
-        font-variation-settings:
-          "FILL" 0,
-          "wght" 500,
-          "GRAD" 0,
-          "opsz" 24;
-      }
-      /* Custom Premium Scrollbar */
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background-color: #cbd5e1;
-        border-radius: 10px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background-color: #94a3b8;
-      }
-      /* Dark Scrollbar for Sidebar */
-      .dark-scrollbar::-webkit-scrollbar-thumb {
-        background-color: #334155;
-      }
-      .dark-scrollbar::-webkit-scrollbar-thumb:hover {
-        background-color: #475569;
-      }
-    </style>
-  </head>
-
-  <body class="bg-page-bg text-text-main">
-    <div class="flex min-h-screen bg-page-bg">
-      <!-- Sidebar -->
-      <aside
-        class="hidden lg:flex w-72 flex-col border-r border-slate-800 bg-slate-950 text-white fixed inset-y-0 left-0 z-50 h-screen overflow-y-auto dark-scrollbar shadow-2xl lg:shadow-none"
-      >
-        <div class="px-6 py-6 border-b border-slate-800 sticky top-0 bg-slate-950 z-10">
-          <a href="/" class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shadow-lg">
-              <span class="material-symbols-outlined text-white">terminal</span>
-            </div>
+      <div class="app-page">
+        <header class="page-header">
+          <div class="page-header-inner">
             <div>
-              <h1 class="text-lg font-extrabold tracking-tight">Java Code Grader</h1>
-              <p class="text-xs text-slate-400">Teacher workspace</p>
-            </div>
-          </a>
-        </div>
-
-        <nav class="flex-1 px-4 py-5 space-y-1">
-          <a href="/"
-            class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white">
-            <span class="material-symbols-outlined">dashboard</span>
-            Dashboard
-          </a>
-          <a href="/create-assignment"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
-            <span class="material-symbols-outlined">add_box</span>
-            Create Assignment
-          </a>
-          <a href="/assignment-detail"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
-            <span class="material-symbols-outlined">assignment</span>
-            Assignment Detail
-          </a>
-          <a href="/batch-grading"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
-            <span class="material-symbols-outlined">hub</span>
-            Batch Grading
-          </a>
-          <a href="/report"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
-            <span class="material-symbols-outlined">article</span>
-            Reports
-          </a>
-          <a href="/exports"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
-            <span class="material-symbols-outlined">download</span>
-            Exports
-          </a>
-        </nav>
-
-        <div class="border-t border-slate-800 p-4">
-          <a href="/login"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
-            <span class="material-symbols-outlined">logout</span>
-            Sign out
-          </a>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <div class="flex-1 min-w-0 lg:ml-72 flex flex-col min-h-screen">
-        <!-- Topbar -->
-        <header
-          class="sticky top-0 z-40 border-b border-line bg-white/80 backdrop-blur-md shadow-sm"
-        >
-          <div class="flex items-center justify-between px-5 py-4 sm:px-8">
-            <div class="flex items-center gap-4">
-              <a href="/" class="lg:hidden flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-                  <span class="material-symbols-outlined text-white">terminal</span>
-                </div>
-                <div>
-                  <p class="text-sm font-extrabold tracking-tight">Java Code Grader</p>
-                  <p class="text-[11px] text-text-sub">Teacher workspace</p>
-                </div>
-              </a>
-              <div class="hidden sm:block">
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Semester Dashboard</p>
-                <h2 class="text-lg font-extrabold tracking-tight">Overview</h2>
-              </div>
+              <p class="eyebrow">Dashboard</p>
+              <h1 class="page-title">Tong quan</h1>
+              <p class="page-copy">Chi hien thi du lieu hien co trong backend.</p>
             </div>
 
-            <div class="flex items-center gap-3">
-              <div class="hidden sm:block min-w-[220px]">
-                <select class="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10">
-                  <option selected>Spring 2026</option>
-                  <option>Fall 2025</option>
-                  <option>Summer 2025</option>
-                </select>
-              </div>
-              <a href="/create-assignment"
-                class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-dark shadow-lg shadow-indigo-200">
-                <span class="material-symbols-outlined text-[20px]">add</span>
-                Create Assignment
+            <div class="page-actions">
+              <a href="/assignments" class="button">
+                <span>Assignments</span>
               </a>
-              <div class="hidden sm:flex items-center gap-3 pl-2">
-                <div class="text-right">
-                  <p class="text-xs font-semibold text-text-main">Dr. Minh Duc</p>
-                  <p class="text-[10px] uppercase tracking-wider text-text-sub font-bold">Teacher</p>
-                </div>
-                <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center border border-line">
-                  <span class="material-symbols-outlined text-slate-600">account_circle</span>
-                </div>
-              </div>
+              <a href="/assignments/new" class="button button--primary">
+                <span>Tao assignment</span>
+              </a>
             </div>
           </div>
         </header>
 
-        <!-- Content -->
-        <main class="p-5 sm:p-8 space-y-8">
-          <!-- Welcome -->
-          <section>
-            <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <main class="page-content">
+          <section class="metric-grid">
+            <article class="metric-card tone-neutral">
+              <p class="metric-label">Assignments</p>
+              <p class="metric-value" th:text="${summary.totalAssignments}">0</p>
+              <p class="metric-copy">Tong so assignment.</p>
+            </article>
+
+            <article class="metric-card tone-info">
+              <p class="metric-label">Submissions</p>
+              <p class="metric-value" th:text="${summary.totalSubmissions}">0</p>
+              <p class="metric-copy">Tong so bai nop.</p>
+            </article>
+
+            <article class="metric-card tone-warning">
+              <p class="metric-label">Grading</p>
+              <p class="metric-value" th:text="${summary.gradingCount}">0</p>
+              <p class="metric-copy">So bai dang cham.</p>
+            </article>
+
+            <article class="metric-card tone-danger">
+              <p class="metric-label">Blocked</p>
+              <p class="metric-value" th:text="${summary.plagiarismBlockedCount}">0</p>
+              <p class="metric-copy">Bi chan do plagiarism.</p>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
               <div>
-                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-text-main">
-                  Good morning, Dr. Minh Duc 👋
-                </h1>
-                <p class="mt-2 text-base text-text-sub">
-                  Spring 2026 · 12 assignments · 720 total submissions
-                </p>
-              </div>
-              <a href="/create-assignment"
-                class="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-dark shadow-lg shadow-indigo-200">
-                <span class="material-symbols-outlined text-[20px]">add</span>
-                New Assignment
-              </a>
-            </div>
-          </section>
-
-          <!-- KPI Cards -->
-          <section class="grid grid-cols-2 gap-5 lg:grid-cols-4">
-            <div class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Total</p>
-                  <h3 class="mt-3 text-3xl font-extrabold tracking-tight">12</h3>
-                </div>
-                <div class="w-11 h-11 rounded-2xl bg-violetsoft flex items-center justify-center text-primary">
-                  <span class="material-symbols-outlined">assignment</span>
-                </div>
-              </div>
-              <p class="mt-4 text-sm text-text-sub">Assignments this semester.</p>
-            </div>
-
-            <div class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Grading</p>
-                  <h3 class="mt-3 text-3xl font-extrabold tracking-tight text-info">5</h3>
-                </div>
-                <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-info">
-                  <span class="material-symbols-outlined">pending</span>
-                </div>
-              </div>
-              <p class="mt-4 text-sm text-text-sub">Currently being graded.</p>
-            </div>
-
-            <div class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Rejected / Failed</p>
-                  <h3 class="mt-3 text-3xl font-extrabold tracking-tight text-danger">9</h3>
-                </div>
-                <div class="w-11 h-11 rounded-2xl bg-red-50 flex items-center justify-center text-danger">
-                  <span class="material-symbols-outlined">error</span>
-                </div>
-              </div>
-              <p class="mt-4 text-sm text-text-sub">Rejected uploads or compile/system failures.</p>
-            </div>
-
-            <div class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Plagiarism Blocked</p>
-                  <h3 class="mt-3 text-3xl font-extrabold tracking-tight text-warning">3</h3>
-                </div>
-                <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center text-warning">
-                  <span class="material-symbols-outlined">shield</span>
-                </div>
-              </div>
-              <p class="mt-4 text-sm text-text-sub">Submissions blocked by similarity threshold.</p>
-            </div>
-          </section>
-
-          <!-- Summary & Quick Links -->
-          <section class="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <!-- Semester Summary -->
-            <div class="rounded-2xl border border-line bg-card-bg shadow-soft">
-              <div class="border-b border-line px-6 py-5">
-                <h3 class="text-lg font-extrabold tracking-tight">Selected Semester</h3>
-                <p class="mt-1 text-sm text-text-sub">Quick summary for current academic term.</p>
-              </div>
-              <div class="p-6 space-y-5">
-                <div class="rounded-2xl bg-slate-50 p-4">
-                  <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Semester</p>
-                  <p class="mt-2 text-xl font-extrabold">Spring 2026</p>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div class="rounded-2xl border border-line p-4">
-                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">JAVA_CORE</p>
-                    <p class="mt-2 text-2xl font-extrabold text-info">7</p>
-                  </div>
-                  <div class="rounded-2xl border border-line p-4">
-                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">OOP</p>
-                    <p class="mt-2 text-2xl font-extrabold text-primary">5</p>
-                  </div>
-                </div>
-                <a href="/create-assignment"
-                  class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary-dark">
-                  <span class="material-symbols-outlined text-[20px]">add</span>
-                  New Assignment
-                </a>
+                <p class="panel-kicker">Assignments</p>
+                <h2 class="panel-title">Danh sach assignment</h2>
               </div>
             </div>
 
-            <!-- Quick Links -->
-            <div class="rounded-2xl border border-line bg-card-bg shadow-soft">
-              <div class="border-b border-line px-6 py-5">
-                <h3 class="text-lg font-extrabold tracking-tight">Quick Links</h3>
-                <p class="mt-1 text-sm text-text-sub">Navigate to key grading workflows.</p>
-              </div>
-              <div class="p-4 space-y-3">
-                <a href="/assignment-detail"
-                  class="flex items-center justify-between rounded-xl border border-line px-4 py-4 transition hover:bg-slate-50">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-violetsoft flex items-center justify-center text-primary">
-                      <span class="material-symbols-outlined">assignment</span>
-                    </div>
-                    <div>
-                      <p class="text-sm font-bold">Assignment Detail</p>
-                      <p class="text-xs text-text-sub">Problems, submissions, plagiarism, exports</p>
-                    </div>
-                  </div>
-                  <span class="material-symbols-outlined text-slate-400">arrow_forward</span>
-                </a>
-                <a href="/batch-grading"
-                  class="flex items-center justify-between rounded-xl border border-line px-4 py-4 transition hover:bg-slate-50">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-info">
-                      <span class="material-symbols-outlined">hub</span>
-                    </div>
-                    <div>
-                      <p class="text-sm font-bold">Batch Grading</p>
-                      <p class="text-xs text-text-sub">Monitor workers and grading progress</p>
-                    </div>
-                  </div>
-                  <span class="material-symbols-outlined text-slate-400">arrow_forward</span>
-                </a>
-                <a href="/exports"
-                  class="flex items-center justify-between rounded-xl border border-line px-4 py-4 transition hover:bg-slate-50">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-success">
-                      <span class="material-symbols-outlined">download</span>
-                    </div>
-                    <div>
-                      <p class="text-sm font-bold">Export Files</p>
-                      <p class="text-xs text-text-sub">CSV gradebook, CSV detail, PDF summary</p>
-                    </div>
-                  </div>
-                  <span class="material-symbols-outlined text-slate-400">arrow_forward</span>
-                </a>
-              </div>
-            </div>
-          </section>
-
-          <!-- Assignment Overview — Full Width -->
-          <section>
-            <div class="rounded-2xl border border-line bg-card-bg shadow-soft overflow-hidden">
-              <div class="flex flex-col gap-4 border-b border-line px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h3 class="text-lg font-extrabold tracking-tight">Assignment Overview</h3>
-                  <p class="mt-1 text-sm text-text-sub">Current semester assignments and grading status.</p>
-                </div>
-                <div class="flex items-center gap-3">
-                  <select class="rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10">
-                    <option selected>All Modes</option>
-                    <option>JAVA_CORE</option>
-                    <option>OOP</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-left table-fixed">
-                  <colgroup>
-                    <col class="w-[35%]" />
-                    <col class="w-[13%]" />
-                    <col class="w-[13%]" />
-                    <col class="w-[13%]" />
-                    <col class="w-[18%]" />
-                    <col class="w-[8%]" />
-                  </colgroup>
-                  <thead class="bg-slate-50">
-                    <tr>
-                      <th class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Assignment Name</th>
-                      <th class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Semester</th>
-                      <th class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Mode</th>
-                      <th class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Submissions</th>
-                      <th class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Status</th>
-                      <th class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-line">
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">Java Core - Loops and Arrays</p>
-                        <p class="mt-1 text-xs text-text-sub">Basic input, loops, arrays</p>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">Spring 2026</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info whitespace-nowrap">JAVA_CORE</span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">45 / 60</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info whitespace-nowrap">GRADING</span>
-                      </td>
-                      <td class="px-6 py-5 text-right whitespace-nowrap">
-                        <a href="/assignment-detail" class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">Open <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
-                      </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">OOP - Inheritance and Polymorphism</p>
-                        <p class="mt-1 text-xs text-text-sub">Class design, extends, override</p>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">Spring 2026</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-violet-50 px-3 py-1 text-[11px] font-bold uppercase text-primary whitespace-nowrap">OOP</span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">60 / 60</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-success whitespace-nowrap">DONE</span>
-                      </td>
-                      <td class="px-6 py-5 text-right whitespace-nowrap">
-                        <a href="/assignment-detail" class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">Open <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
-                      </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">File I/O Practice</p>
-                        <p class="mt-1 text-xs text-text-sub">Read/write text files and validate output</p>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">Spring 2026</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info whitespace-nowrap">JAVA_CORE</span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">24 / 60</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase text-warning whitespace-nowrap">VALIDATING</span>
-                      </td>
-                      <td class="px-6 py-5 text-right whitespace-nowrap">
-                        <a href="/assignment-detail" class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">Open <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
-                      </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">OOP - Student Management Project</p>
-                        <p class="mt-1 text-xs text-text-sub">Classes, relationships, rule validation</p>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">Spring 2026</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-violet-50 px-3 py-1 text-[11px] font-bold uppercase text-primary whitespace-nowrap">OOP</span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub whitespace-nowrap">12 / 60</td>
-                      <td class="px-6 py-5">
-                        <span class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase text-warning whitespace-nowrap">PLAGIARISM_BLOCKED</span>
-                      </td>
-                      <td class="px-6 py-5 text-right whitespace-nowrap">
-                        <a href="/assignment-detail" class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">Open <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Code</th>
+                    <th>Semester</th>
+                    <th>Mode</th>
+                    <th>Status</th>
+                    <th>Submissions</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="assignment : ${assignments}">
+                    <td class="data-main" th:text="${assignment.name}">Assignment</td>
+                    <td class="mono" th:text="${assignment.assignmentCode}">CODE</td>
+                    <td th:text="${assignment.semester}">Semester</td>
+                    <td th:text="${assignment.mode}">Mode</td>
+                    <td th:text="${assignment.status}">Status</td>
+                    <td th:text="${assignment.submittedCount}">0</td>
+                    <td>
+                      <a th:href="@{/assignments/{id}(id=${assignment.id})}" class="button">
+                        <span>Mo</span>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(assignments)}">
+                    <td colspan="7" class="empty-state">Chua co du lieu.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
         </main>

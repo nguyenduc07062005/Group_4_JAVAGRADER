@@ -1,750 +1,222 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Plagiarism Check - Java Code Grader</title>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="fragments/head :: appHead('Plagiarism')"></head>
+  <body>
+    <div class="app-shell">
+      <aside th:replace="fragments/sidebar :: appSidebar(${activeSection})"></aside>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              primary: "#4F46E5",
-              "primary-dark": "#3730A3",
-              "page-bg": "#F7F8FA",
-              "card-bg": "#FFFFFF",
-              "text-main": "#0F172A",
-              "text-sub": "#64748B",
-              line: "#E5E7EB",
-              success: "#059669",
-              warning: "#D97706",
-              danger: "#DC2626",
-              info: "#2563EB",
-              violetsoft: "#F5F3FF",
-            },
-            fontFamily: {
-              sans: ["Inter", "sans-serif"],
-              mono: ["JetBrains Mono", "monospace"],
-            },
-            boxShadow: {
-              soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
-            },
-            borderRadius: {
-              xl: "14px",
-              "2xl": "18px",
-            },
-          },
-        },
-      };
-    </script>
-
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-      }
-      .material-symbols-outlined {
-        font-variation-settings:
-          "FILL" 0,
-          "wght" 500,
-          "GRAD" 0,
-          "opsz" 24;
-      }
-    </style>
-  </head>
-
-  <body class="bg-page-bg text-text-main">
-    <div class="flex min-h-screen">
-      <!-- Sidebar -->
-      <aside
-        class="hidden lg:flex w-72 shrink-0 flex-col border-r border-line bg-slate-950 text-white"
-      >
-        <div class="px-6 py-6 border-b border-slate-800">
-          <a href="/" class="flex items-center gap-3">
-            <div
-              class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
-            >
-              <span class="material-symbols-outlined text-white">terminal</span>
-            </div>
+      <div class="app-page">
+        <header class="page-header">
+          <div class="page-header-inner">
             <div>
-              <h1 class="text-lg font-extrabold tracking-tight">
-                Java Code Grader
-              </h1>
-              <p class="text-xs text-slate-400">Teacher workspace</p>
+              <p class="eyebrow">Plagiarism</p>
+              <h1 class="page-title">Kiem tra tuong dong</h1>
+              <p class="page-copy">Chon assignment, chay check va duyet ket qua.</p>
             </div>
-          </a>
-        </div>
 
-        <nav class="flex-1 px-4 py-5 space-y-1">
-          <a
-            href="/"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">dashboard</span>
-            Dashboard
-          </a>
-
-          <a
-            href="/create-assignment"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">add_box</span>
-            Create Assignment
-          </a>
-
-          <a
-            href="/assignment-detail"
-            class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white"
-          >
-            <span class="material-symbols-outlined">assignment</span>
-            Assignment Detail
-          </a>
-
-          <a
-            href="/batch-grading"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">hub</span>
-            Batch Grading
-          </a>
-
-          <a
-            href="/report"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">article</span>
-            Reports
-          </a>
-
-          <a
-            href="/exports"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">download</span>
-            Exports
-          </a>
-        </nav>
-
-        <div class="border-t border-slate-800 p-4">
-          <a
-            href="/login"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">logout</span>
-            Sign out
-          </a>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <div class="flex-1 min-w-0">
-        <!-- Topbar -->
-        <header
-          class="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur"
-        >
-          <div class="flex items-center justify-between px-5 py-4 sm:px-8">
-            <div class="flex items-center gap-4">
-              <a href="/" class="lg:hidden flex items-center gap-3">
-                <div
-                  class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"
-                >
-                  <span class="material-symbols-outlined text-white"
-                    >terminal</span
-                  >
-                </div>
-                <div>
-                  <p class="text-sm font-extrabold tracking-tight">
-                    Java Code Grader
-                  </p>
-                  <p class="text-[11px] text-text-sub">Teacher workspace</p>
-                </div>
+            <div class="page-actions">
+              <a href="/assignments" class="button">
+                <span>Assignments</span>
               </a>
-
-              <div class="hidden sm:block">
-                <p
-                  class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-                >
-                  Assignment Workspace
-                </p>
-                <h2 class="text-lg font-extrabold tracking-tight">
-                  Plagiarism Check
-                </h2>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-3">
               <a
-                href="/assignment-detail"
-                class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-50"
+                th:if="${selectedAssignmentId != null}"
+                th:href="@{/assignments/{id}(id=${selectedAssignmentId})}"
+                class="button"
               >
-                <span class="material-symbols-outlined text-[20px]"
-                  >arrow_back</span
-                >
-                Back
+                <span>Assignment detail</span>
               </a>
-
-              <div class="hidden sm:flex items-center gap-3 pl-2">
-                <div class="text-right">
-                  <p class="text-xs font-semibold text-text-main">
-                    Dr. Minh Duc
-                  </p>
-                  <p
-                    class="text-[10px] uppercase tracking-wider text-text-sub font-bold"
-                  >
-                    Teacher
-                  </p>
-                </div>
-                <div
-                  class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center border border-line"
-                >
-                  <span class="material-symbols-outlined text-slate-600"
-                    >account_circle</span
-                  >
-                </div>
-              </div>
+              <a
+                th:if="${selectedAssignmentId != null}"
+                th:href="@{/exports(assignmentId=${selectedAssignmentId})}"
+                class="button button--primary"
+              >
+                <span>Exports</span>
+              </a>
             </div>
           </div>
         </header>
 
-        <!-- Content -->
-        <main class="p-5 sm:p-8">
-          <!-- Header -->
-          <section class="mb-6">
-            <div
-              class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between"
-            >
+        <main class="page-content">
+          <section class="panel">
+            <div class="panel-head">
               <div>
-                <div class="flex items-center gap-2 text-sm text-text-sub mb-2">
-                  <a href="/" class="hover:text-primary">Dashboard</a>
-                  <span class="material-symbols-outlined text-[18px]"
-                    >chevron_right</span
-                  >
-                  <a href="/assignment-detail" class="hover:text-primary"
-                    >Assignment Detail</a
-                  >
-                  <span class="material-symbols-outlined text-[18px]"
-                    >chevron_right</span
-                  >
-                  <span class="font-medium text-text-main"
-                    >Plagiarism Check</span
-                  >
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                  <h1
-                    class="text-3xl sm:text-4xl font-extrabold tracking-tight"
-                  >
-                    AST Similarity Check
-                  </h1>
-                  <span
-                    class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase text-warning"
-                  >
-                    REVIEW REQUIRED
-                  </span>
-                </div>
-
-                <p class="mt-2 text-sm sm:text-base text-text-sub">
-                  Review similarity pairs for
-                  <span class="font-semibold text-text-main"
-                    >OOP - Student Management Project</span
-                  >
-                  before starting final batch grading.
-                </p>
-              </div>
-
-              <div class="flex flex-wrap gap-3">
-                <a
-                  href="/assignment-detail"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-slate-50"
-                >
-                  <span class="material-symbols-outlined text-[20px]"
-                    >visibility</span
-                  >
-                  Open Assignment
-                </a>
-
-                <a
-                  href="/batch-grading"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-dark shadow-lg shadow-indigo-200"
-                >
-                  <span class="material-symbols-outlined text-[20px]"
-                    >play_arrow</span
-                  >
-                  Continue to Batch Grading
-                </a>
+                <p class="panel-kicker">Bo loc</p>
+                <h2 class="panel-title">Loc va chay check</h2>
               </div>
             </div>
-          </section>
-
-          <!-- Summary -->
-          <section
-            class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 mb-8"
-          >
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Total Submissions
-              </p>
-              <h3 class="mt-3 text-3xl font-extrabold tracking-tight">45</h3>
-              <p class="mt-4 text-sm text-text-sub">
-                Validated submissions included in scan.
-              </p>
-            </div>
-
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Flagged Pairs
-              </p>
-              <h3
-                class="mt-3 text-3xl font-extrabold tracking-tight text-warning"
-              >
-                6
-              </h3>
-              <p class="mt-4 text-sm text-text-sub">
-                Pairs above configured similarity threshold.
-              </p>
-            </div>
-
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Blocked
-              </p>
-              <h3
-                class="mt-3 text-3xl font-extrabold tracking-tight text-danger"
-              >
-                3
-              </h3>
-              <p class="mt-4 text-sm text-text-sub">
-                Submissions currently blocked from grading.
-              </p>
-            </div>
-
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Threshold
-              </p>
-              <h3
-                class="mt-3 text-3xl font-extrabold tracking-tight text-primary"
-              >
-                70%
-              </h3>
-              <p class="mt-4 text-sm text-text-sub">
-                Current AST similarity threshold.
-              </p>
-            </div>
-          </section>
-
-          <!-- Main Grid -->
-          <section class="grid grid-cols-1 gap-8 2xl:grid-cols-[1.1fr_1.9fr]">
-            <!-- Left Config Panel -->
-            <div class="space-y-8">
-              <section
-                class="rounded-2xl border border-line bg-card-bg shadow-soft"
-              >
-                <div class="border-b border-line px-6 py-5">
-                  <h3 class="text-lg font-extrabold tracking-tight">
-                    Scan Configuration
-                  </h3>
-                  <p class="mt-1 text-sm text-text-sub">
-                    Control similarity threshold and scan behavior.
-                  </p>
-                </div>
-
-                <div class="p-6 space-y-6">
-                  <div>
-                    <div class="mb-2 flex items-center justify-between">
-                      <label class="block text-sm font-semibold"
-                        >Similarity Threshold</label
-                      >
-                      <span class="text-sm font-bold text-primary">70%</span>
-                    </div>
-                    <input
-                      class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-primary"
-                      max="100"
-                      min="0"
-                      type="range"
-                      value="70"
-                    />
-                    <p class="mt-2 text-xs text-text-sub">
-                      Pairs above this threshold are flagged for teacher review.
-                    </p>
-                  </div>
-
-                  <div>
-                    <label class="mb-3 block text-sm font-semibold"
-                      >Scan Options</label
-                    >
-                    <div class="space-y-3">
-                      <label
-                        class="flex items-start gap-3 rounded-xl border border-line p-4"
-                      >
-                        <input
-                          type="checkbox"
-                          checked
-                          class="mt-1 rounded border-line text-primary focus:ring-primary"
-                        />
-                        <div>
-                           <p class="text-sm font-bold">Compare AST structure</p>
-                          <p class="text-xs text-text-sub mt-1">
-                            Use structural comparison for Java source
-                            similarity.
-                          </p>
-                        </div>
-                      </label>
-
-                      <label
-                        class="flex items-start gap-3 rounded-xl border border-line p-4"
-                      >
-                        <input
-                          type="checkbox"
-                          checked
-                          class="mt-1 rounded border-line text-primary focus:ring-primary"
-                        />
-                        <div>
-                          <p class="text-sm font-bold">
-                            Ignore whitespace-only differences
-                          </p>
-                          <p class="text-xs text-text-sub mt-1">
-                            Reduce trivial formatting noise in pair comparison.
-                          </p>
-                        </div>
-                      </label>
-
-                      <label
-                        class="flex items-start gap-3 rounded-xl border border-line p-4"
-                      >
-                        <input
-                          type="checkbox"
-                          checked
-                          class="mt-1 rounded border-line text-primary focus:ring-primary"
-                        />
-                        <div>
-                          <p class="text-sm font-bold">
-                            Block flagged submissions before grading
-                          </p>
-                          <p class="text-xs text-text-sub mt-1">
-                            Prevent blocked pairs from entering final batch
-                            grading until reviewed.
-                          </p>
-                        </div>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <button
-                      class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-slate-50"
-                    >
-                      <span class="material-symbols-outlined text-[20px]"
-                        >refresh</span
-                      >
-                      Re-run Scan
-                    </button>
-
-                    <a
-                      href="/batch-grading"
-                      class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary-dark"
-                    >
-                      <span class="material-symbols-outlined text-[20px]"
-                        >arrow_forward</span
-                      >
-                      Next Step
-                    </a>
-                  </div>
-                </div>
-              </section>
-
-              <section
-                class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5"
-              >
-                <div class="flex items-start gap-3">
-                  <div
-                    class="w-10 h-10 rounded-xl bg-white border border-indigo-100 flex items-center justify-center text-primary"
-                  >
-                    <span class="material-symbols-outlined">info</span>
-                  </div>
-                  <div>
-                    <p class="text-sm font-bold text-indigo-900">
-                      Teacher review reminder
-                    </p>
-                    <p class="mt-1 text-xs leading-6 text-indigo-700">
-                      A flagged similarity score is not final proof of
-                      plagiarism. Review the pair details before confirming a
-                      block.
-                    </p>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <!-- Right Results Table -->
-            <div
-              class="rounded-2xl border border-line bg-card-bg shadow-soft overflow-hidden"
-            >
-              <div
-                class="flex flex-col gap-4 border-b border-line px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <h3 class="text-lg font-extrabold tracking-tight">
-                    Flagged Similarity Pairs
-                  </h3>
-                  <p class="mt-1 text-sm text-text-sub">
-                    Review suspicious pairs before batch grading.
-                  </p>
-                </div>
-
-                <div class="flex flex-wrap gap-3">
-                  <select
-                    class="rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                  >
-                    <option selected>All Results</option>
-                    <option>High Similarity</option>
-                    <option>Blocked</option>
-                    <option>Reviewed</option>
+            <div class="panel-body">
+              <form class="filters-grid" method="get" th:action="@{/plagiarism}">
+                <div class="field">
+                  <label class="field-label" for="assignmentId">Assignment</label>
+                  <select id="assignmentId" name="assignmentId" class="select">
+                    <option value="" th:selected="${selectedAssignmentId == null}">Tat ca</option>
+                    <option
+                      th:each="assignment : ${assignments}"
+                      th:value="${assignment.id}"
+                      th:text="${assignment.name + ' (' + assignment.assignmentCode + ')'}"
+                      th:selected="${selectedAssignmentId == assignment.id}"
+                    ></option>
                   </select>
                 </div>
-              </div>
 
-              <div class="overflow-x-auto">
-                <table class="min-w-full text-left">
-                  <thead class="bg-slate-50">
-                    <tr>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Submission A
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Submission B
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Similarity
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Status
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500 text-right"
-                      >
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody class="divide-y divide-line">
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16002</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16002_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16008</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16008_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <span class="text-sm font-extrabold text-danger"
-                          >88%</span
-                        >
-                      </td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase text-danger"
-                        >
-                          BLOCKED
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-right">
-                        <a
-                          href="/report"
-                          class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark"
-                        >
-                          View Detail
-                          <span class="material-symbols-outlined text-[18px]"
-                            >arrow_forward</span
-                          >
-                        </a>
-                      </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16005</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16005_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16011</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16011_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <span class="text-sm font-extrabold text-warning"
-                          >74%</span
-                        >
-                      </td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase text-warning"
-                        >
-                          FLAGGED
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-right">
-                        <a
-                          href="/report"
-                          class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark"
-                        >
-                          View Detail
-                          <span class="material-symbols-outlined text-[18px]"
-                            >arrow_forward</span
-                          >
-                        </a>
-                      </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16004</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16004_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16012</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16012_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <span class="text-sm font-extrabold text-info"
-                          >66%</span
-                        >
-                      </td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info"
-                        >
-                          REVIEWED
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-right">
-                        <a
-                          href="/report"
-                          class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark"
-                        >
-                          View Detail
-                          <span class="material-symbols-outlined text-[18px]"
-                            >arrow_forward</span
-                          >
-                        </a>
-                      </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16007</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16007_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <p class="text-sm font-bold text-text-main">SE16015</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          se16015_submission.zip
-                        </p>
-                      </td>
-                      <td class="px-6 py-5">
-                        <span class="text-sm font-extrabold text-danger"
-                          >91%</span
-                        >
-                      </td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase text-danger"
-                        >
-                          BLOCKED
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-right">
-                        <a
-                          href="/report"
-                          class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark"
-                        >
-                          View Detail
-                          <span class="material-symbols-outlined text-[18px]"
-                            >arrow_forward</span
-                          >
-                        </a>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div
-                class="flex items-center justify-between border-t border-line bg-slate-50/70 px-6 py-4"
-              >
-                <p class="text-xs font-medium text-text-sub">
-                  Showing <span class="font-bold text-text-main">4</span> of
-                  <span class="font-bold text-text-main">6</span> flagged pairs
-                </p>
-
-                <div class="flex gap-2">
-                  <button
-                    class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-slate-400 cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-text-main transition hover:bg-slate-100"
-                  >
-                    Next
-                  </button>
+                <div class="field">
+                  <label class="field-label" for="status">Status</label>
+                  <select id="status" name="status" class="select">
+                    <option value="" th:selected="${selectedStatus == 'ALL'}">Tat ca</option>
+                    <option
+                      th:each="status : ${statuses}"
+                      th:value="${status}"
+                      th:text="${status}"
+                      th:selected="${selectedStatus == status.name()}"
+                    ></option>
+                  </select>
                 </div>
+
+                <div class="status-line" style="grid-column: 1 / -1;">
+                  <p id="plagiarism-message" class="data-sub">Chon assignment de chay kiem tra.</p>
+                  <div class="page-actions">
+                    <button class="button" type="submit">
+                      <span>Loc</span>
+                    </button>
+                    <button
+                      id="run-plagiarism-button"
+                      type="button"
+                      class="button button--primary"
+                      th:attr="data-assignment-id=${selectedAssignmentId}"
+                      th:disabled="${selectedAssignmentId == null}"
+                    >
+                      <span>Chay check</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Ket qua</p>
+                <h2 class="panel-title">Danh sach cap bai giong nhau</h2>
               </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Assignment</th>
+                    <th>Pair</th>
+                    <th>Similarity</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="flag : ${flags}">
+                    <td>
+                      <a th:href="@{/assignments/{id}(id=${flag.assignmentId})}" class="data-main" th:text="${flag.assignmentName}">
+                        Assignment
+                      </a>
+                    </td>
+                    <td class="data-sub">
+                      <span th:text="${flag.leftStudentId}">A</span>
+                      <span>&lt;-&gt;</span>
+                      <span th:text="${flag.rightStudentId}">B</span>
+                    </td>
+                    <td th:text="${flag.similarityPercent + '%'}">88%</td>
+                    <td th:text="${flag.status}">BLOCKED</td>
+                    <td th:text="${flag.notes == null || flag.notes.isBlank() ? '-' : flag.notes}">-</td>
+                    <td>
+                      <div class="page-actions">
+                        <button
+                          type="button"
+                          class="button review-flag-button"
+                          th:attr="data-flag-id=${flag.id},data-status='REVIEWED'"
+                        >
+                          <span>Clear</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="button button--primary review-flag-button"
+                          th:attr="data-flag-id=${flag.id},data-status='BLOCKED'"
+                        >
+                          <span>Block</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(flags)}">
+                    <td colspan="6" class="empty-state">Khong co ket qua.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
         </main>
       </div>
     </div>
+
+    <script>
+      const plagiarismMessage = document.getElementById("plagiarism-message");
+      const runPlagiarismButton = document.getElementById("run-plagiarism-button");
+
+      if (runPlagiarismButton) {
+        runPlagiarismButton.addEventListener("click", async () => {
+          const assignmentId = runPlagiarismButton.dataset.assignmentId;
+          if (!assignmentId) {
+            plagiarismMessage.textContent = "Chon assignment truoc khi chay.";
+            return;
+          }
+
+          try {
+            plagiarismMessage.textContent = "Dang chay plagiarism...";
+            const response = await fetch(`/api/plagiarism/assignments/${assignmentId}/run`, {
+              method: "POST",
+            });
+            const body = await response.json();
+            if (!response.ok) {
+              throw new Error(body.message || "Khong the chay plagiarism.");
+            }
+            plagiarismMessage.textContent = body.message || "Da chay xong.";
+            window.location.reload();
+          } catch (error) {
+            plagiarismMessage.textContent = error.message || "Khong the chay plagiarism.";
+          }
+        });
+      }
+
+      document.querySelectorAll(".review-flag-button").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const flagId = button.dataset.flagId;
+          const status = button.dataset.status;
+
+          try {
+            plagiarismMessage.textContent = "Dang cap nhat...";
+            const response = await fetch(`/api/plagiarism/flags/${flagId}/review`, {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                status,
+                notes: status === "REVIEWED" ? "Cleared by teacher." : "Blocked by teacher.",
+              }),
+            });
+
+            if (!response.ok) {
+              const body = await response.json().catch(() => ({}));
+              throw new Error(body.message || "Khong the cap nhat.");
+            }
+
+            plagiarismMessage.textContent = "Da cap nhat.";
+            window.location.reload();
+          } catch (error) {
+            plagiarismMessage.textContent = error.message || "Khong the cap nhat.";
+          }
+        });
+      });
+    </script>
   </body>
 </html>

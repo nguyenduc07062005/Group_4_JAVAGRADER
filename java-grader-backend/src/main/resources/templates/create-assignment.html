@@ -1,730 +1,890 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Create Assignment - Java Code Grader</title>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="fragments/head :: appHead('Define Grading Criteria')"></head>
+  <body>
+    <div class="app-shell">
+      <aside th:replace="fragments/sidebar :: appSidebar(${activeSection})"></aside>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              primary: "#4F46E5",
-              "primary-dark": "#3730A3",
-              "page-bg": "#F7F8FA",
-              "card-bg": "#FFFFFF",
-              "text-main": "#0F172A",
-              "text-sub": "#64748B",
-              line: "#E5E7EB",
-              success: "#059669",
-              warning: "#D97706",
-              danger: "#DC2626",
-              info: "#2563EB",
-              violetsoft: "#F5F3FF",
-            },
-            fontFamily: {
-              sans: ["Inter", "sans-serif"],
-              mono: ["JetBrains Mono", "monospace"],
-            },
-            boxShadow: {
-              soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
-            },
-            borderRadius: {
-              xl: "14px",
-              "2xl": "18px",
-            },
-          },
-        },
-      };
-    </script>
-
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      .material-symbols-outlined {
-        font-variation-settings:
-          "FILL" 0,
-          "wght" 500,
-          "GRAD" 0,
-          "opsz" 24;
-      }
-      
-      /* Custom Premium Scrollbar */
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background-color: #cbd5e1;
-        border-radius: 10px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background-color: #94a3b8;
-      }
-      
-      /* Dark Scrollbar for Sidebar */
-      .dark-scrollbar::-webkit-scrollbar-thumb {
-        background-color: #334155;
-      }
-      .dark-scrollbar::-webkit-scrollbar-thumb:hover {
-        background-color: #475569;
-      }
-    </style>
-  </head>
-
-  <body class="bg-page-bg text-text-main">
-    <div class="flex min-h-screen bg-page-bg">
-      <!-- Sidebar -->
-      <aside
-        class="hidden lg:flex w-72 flex-col border-r border-slate-800 bg-slate-950 text-white fixed inset-y-0 left-0 z-50 h-screen overflow-y-auto dark-scrollbar shadow-2xl lg:shadow-none"
-      >
-        <div class="px-6 py-6 border-b border-slate-800 sticky top-0 bg-slate-950 z-10 transition-colors">
-          <a href="/" class="flex items-center gap-3">
-            <div
-              class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
-            >
-              <span class="material-symbols-outlined text-white">terminal</span>
-            </div>
+      <div class="app-page">
+        <header class="page-header">
+          <div class="page-header-inner">
             <div>
-              <h1 class="text-lg font-extrabold tracking-tight">
-                Java Code Grader
-              </h1>
-              <p class="text-xs text-slate-400">Teacher workspace</p>
-            </div>
-          </a>
-        </div>
-
-        <nav class="flex-1 px-4 py-5 space-y-1">
-          <a
-            href="/"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">dashboard</span>
-            Dashboard
-          </a>
-
-          <a
-            href="/create-assignment"
-            class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white"
-          >
-            <span class="material-symbols-outlined">add_box</span>
-            Create Assignment
-          </a>
-
-          <a
-            href="/assignment-detail"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">assignment</span>
-            Assignment Detail
-          </a>
-
-          <a
-            href="/batch-grading"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">hub</span>
-            Batch Grading
-          </a>
-
-          <a
-            href="/report"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">article</span>
-            Reports
-          </a>
-
-          <a
-            href="/exports"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">download</span>
-            Exports
-          </a>
-        </nav>
-
-        <div class="border-t border-slate-800 p-4">
-          <a
-            href="/login"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">logout</span>
-            Sign out
-          </a>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <div class="flex-1 min-w-0 lg:ml-72 flex flex-col min-h-screen">
-        <!-- Topbar -->
-        <header
-          class="sticky top-0 z-40 border-b border-line bg-white/80 backdrop-blur-md shadow-sm transition-all"
-        >
-          <div class="flex items-center justify-between px-5 py-4 sm:px-8">
-            <div class="flex items-center gap-4">
-              <a href="/" class="lg:hidden flex items-center gap-3">
-                <div
-                  class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"
-                >
-                  <span class="material-symbols-outlined text-white"
-                    >terminal</span
-                  >
-                </div>
-                <div>
-                  <p class="text-sm font-extrabold tracking-tight">
-                    Java Code Grader
-                  </p>
-                  <p class="text-[11px] text-text-sub">Teacher workspace</p>
-                </div>
-              </a>
-
-              <div class="hidden sm:block">
-                <p
-                  class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-                >
-                  Assignment Setup
-                </p>
-                <h2 class="text-lg font-extrabold tracking-tight">
-                  Create Assignment
-                </h2>
-              </div>
+              <p class="eyebrow">Create Assignment</p>
+              <h1 class="page-title">Tao assignment</h1>
+              <p class="page-copy">Nhap thong tin assignment, problems va quy tac cham.</p>
             </div>
 
-            <div class="flex items-center gap-3">
-              <a
-                href="/"
-                class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-50"
-              >
-                <span class="material-symbols-outlined text-[20px]"
-                  >arrow_back</span
-                >
-                Back
+            <div class="page-actions">
+              <a href="/assignments" class="button">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span>Back to assignments</span>
               </a>
-
-              <div class="hidden sm:flex items-center gap-3 pl-2">
-                <div class="text-right">
-                  <p class="text-xs font-semibold text-text-main">
-                    Dr. Minh Duc
-                  </p>
-                  <p
-                    class="text-[10px] uppercase tracking-wider text-text-sub font-bold"
-                  >
-                    Teacher
-                  </p>
-                </div>
-                <div
-                  class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center border border-line"
-                >
-                  <span class="material-symbols-outlined text-slate-600"
-                    >account_circle</span
-                  >
-                </div>
-              </div>
             </div>
           </div>
         </header>
 
-        <!-- Content -->
-        <main class="p-5 sm:p-8">
-          <!-- Header -->
-          <section class="mb-6">
-            <div
-              class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"
-            >
-              <div>
-                <div class="flex items-center gap-2 text-sm text-text-sub mb-2">
-                  <a href="/" class="hover:text-primary">Dashboard</a>
-                  <span class="material-symbols-outlined text-[18px]"
-                    >chevron_right</span
-                  >
-                  <span class="font-medium text-text-main"
-                    >Create Assignment</span
-                  >
+        <main class="page-content">
+          <section class="stack">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-kicker">Assignment setup</p>
+                  <h2 class="panel-title">Form tao assignment</h2>
                 </div>
-                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                  Create New Assignment
-                </h1>
-                <p class="mt-2 text-sm sm:text-base text-text-sub">
-                  Configure a Java Core or OOP assignment, define problems,
-                  import test cases, and set grading criteria.
-                </p>
               </div>
 
-              <div class="flex flex-wrap gap-3">
-                <a
-                  href="/"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-slate-50"
-                >
-                  Cancel
-                </a>
-                <a
-                  href="/assignment-detail"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-dark shadow-lg shadow-indigo-200"
-                >
-                  <span class="material-symbols-outlined text-[20px]"
-                    >save</span
-                  >
-                  Save Assignment
-                </a>
-              </div>
-            </div>
-          </section>
+              <div class="panel-body">
+                <form id="assignment-form" class="stack">
+                  <section class="stack">
+                    <div>
+                      <p class="mini-kicker">Part 1</p>
+                      <h3 class="problem-title">Assignment identity and criteria</h3>
+                    </div>
 
-         
+                    <div class="form-grid">
+                      <div class="field">
+                        <label class="field-label" for="assignment-code">Assignment code</label>
+                        <input
+                          id="assignment-code"
+                          required
+                          name="assignmentCode"
+                          class="input mono"
+                          placeholder="MIDTERM-OOP"
+                        />
+                      </div>
 
-          <!-- Layout -->
-          <section class="grid grid-cols-1 gap-8 xl:grid-cols-[2.5fr_1fr]">
-            <!-- Left -->
-            <div class="space-y-8">
-              <!-- General Information -->
-              <div
-                id="general-info"
-                class="rounded-2xl border border-line bg-card-bg p-6 shadow-soft"
-              >
-                <div class="flex items-center gap-3 mb-6">
-                  <div
-                    class="w-11 h-11 rounded-2xl bg-violetsoft flex items-center justify-center text-primary"
-                  >
-                    <span class="material-symbols-outlined">info</span>
-                  </div>
-                  <div>
-                    <h3 class="text-lg font-extrabold tracking-tight">
-                      General Information
-                    </h3>
-                    <p class="text-sm text-text-sub">
-                      Basic assignment metadata and description file.
-                    </p>
-                  </div>
-                </div>
+                      <div class="field">
+                        <label class="field-label" for="assignment-name">Assignment name</label>
+                        <input
+                          id="assignment-name"
+                          required
+                          name="name"
+                          class="input"
+                          placeholder="Midterm - Java Core"
+                        />
+                      </div>
 
-                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold"
-                      >Assignment Name</label
-                    >
-                    <input
-                      type="text"
-                      placeholder="e.g. OOP Midterm Practice"
-                      class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                    />
-                  </div>
+                      <div class="field">
+                        <label class="field-label" for="assignment-semester">Semester</label>
+                        <input
+                          id="assignment-semester"
+                          list="semester-options"
+                          required
+                          name="semester"
+                          class="input"
+                          placeholder="Spring 2026"
+                        />
+                        <datalist id="semester-options">
+                          <option th:each="semester : ${semesterOptions}" th:value="${semester}"></option>
+                        </datalist>
+                      </div>
 
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold"
-                      >Semester</label
-                    >
-                    <select
-                      class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                    >
-                      <option selected>Spring 2026</option>
-                      <option>Fall 2025</option>
-                      <option>Summer 2025</option>
-                    </select>
-                  </div>
+                      <div class="field">
+                        <label class="field-label" for="assignment-mode">Mode</label>
+                        <select id="assignment-mode" name="mode" class="select">
+                          <option value="JAVA_CORE">JAVA_CORE</option>
+                          <option value="OOP">OOP</option>
+                        </select>
+                      </div>
 
-                  <div class="md:col-span-2">
-                    <label class="mb-2 block text-sm font-semibold"
-                      >Assignment Description File</label
-                    >
-                    <div
-                      class="rounded-2xl border-2 border-dashed border-line bg-slate-50 p-6"
-                    >
-                      <div
-                        class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div class="flex items-start gap-3">
-                          <div
-                            class="w-11 h-11 rounded-2xl bg-white border border-line flex items-center justify-center text-primary"
-                          >
-                            <span class="material-symbols-outlined"
-                              >upload_file</span
-                            >
-                          </div>
-                          <div>
-                            <p class="text-sm font-bold">Upload PDF / TXT</p>
-                            <p class="mt-1 text-xs text-text-sub">
-                              Supported formats: PDF, TXT
-                            </p>
-                          </div>
+                      <div class="field">
+                        <label class="field-label" for="assignment-status">Status</label>
+                        <select id="assignment-status" name="status" class="select">
+                          <option value="DRAFT">DRAFT</option>
+                          <option value="READY_FOR_UPLOAD">READY_FOR_UPLOAD</option>
+                          <option value="PLAGIARISM_REVIEW">PLAGIARISM_REVIEW</option>
+                          <option value="GRADING">GRADING</option>
+                          <option value="VALIDATING">VALIDATING</option>
+                          <option value="DONE">DONE</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="assignment-description">Assignment description</label>
+                      <textarea
+                        id="assignment-description"
+                        required
+                        name="description"
+                        class="textarea"
+                        placeholder="Describe the grading scope, expected program behavior, and student submission format."
+                      ></textarea>
+                    </div>
+
+                    <div class="form-grid">
+                      <div class="field">
+                        <label class="field-label" for="description-file-name">Description document reference</label>
+                        <input
+                          id="description-file-name"
+                          name="descriptionFileName"
+                          class="input mono"
+                          placeholder="midterm-oop.pdf"
+                        />
+                      </div>
+
+                      <div class="field">
+                        <label class="field-label" for="normalization-rules">Output normalization policy</label>
+                        <input
+                          id="normalization-rules"
+                          required
+                          name="normalizationRules"
+                          class="input"
+                          value="TRIM + NORMALIZE_NEWLINE"
+                        />
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="dual-grid">
+                    <div class="panel" style="box-shadow: none;">
+                      <div class="panel-head">
+                        <div>
+                          <p class="panel-kicker">Part 2</p>
+                          <h3 class="panel-title">Problem blocks</h3>
+                          <p class="panel-copy">Moi problem co entry point, test cases va weight rieng.</p>
                         </div>
-
-                        <button
-                          class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-100"
-                        >
-                          <span class="material-symbols-outlined text-[20px]"
-                            >attach_file</span
-                          >
-                          Choose File
+                        <button id="add-problem" type="button" class="button button--primary">
+                          <span class="material-symbols-outlined">add</span>
+                          <span>Add problem</span>
                         </button>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Problems -->
-              <div
-                id="problems"
-                class="rounded-2xl border border-line bg-card-bg p-6 shadow-soft"
-              >
-                <div
-                  class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div class="flex items-center gap-3">
-                    <div
-                      class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-info"
-                    >
-                      <span class="material-symbols-outlined">code</span>
-                    </div>
-                    <div>
-                      <h3 class="text-lg font-extrabold tracking-tight">
-                        Problems
-                      </h3>
-                      <p class="text-sm text-text-sub">
-                        Define one or more exercises for this assignment.
-                      </p>
-                    </div>
-                  </div>
-
-                  <span
-                    class="inline-flex w-fit rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase text-slate-600"
-                  >
-                    1 Problem Added
-                  </span>
-                </div>
-
-                <!-- Problem Card -->
-                <div
-                  class="overflow-hidden rounded-2xl border border-line mb-6"
-                >
-                  <div
-                    class="flex items-center justify-between border-b border-line bg-slate-50 px-5 py-4"
-                  >
-                    <div>
-                      <p class="text-sm font-extrabold">Problem 1</p>
-                      <p class="text-xs text-text-sub">
-                        Problem configuration and test case preview
-                      </p>
+                      <div class="panel-body">
+                        <div id="problem-list" class="problem-list"></div>
+                      </div>
                     </div>
 
-                    <button
-                      class="inline-flex items-center justify-center rounded-xl p-2 text-slate-400 transition hover:bg-red-50 hover:text-danger"
-                    >
-                      <span class="material-symbols-outlined">delete</span>
+                    <div class="stack">
+                      <article class="summary-card tone-info">
+                        <div class="summary-head">
+                          <div>
+                            <p class="mini-kicker">Part 3</p>
+                            <h3 class="summary-title">Cai dat chung</h3>
+                          </div>
+                        </div>
+                        <div class="field" style="margin-top: 1rem;">
+                          <label class="field-label" for="plagiarism-threshold">Plagiarism threshold (%)</label>
+                          <input
+                            id="plagiarism-threshold"
+                            name="plagiarismThreshold"
+                            type="number"
+                            min="0"
+                            max="100"
+                            value="70"
+                            class="input"
+                          />
+                        </div>
+                        <div class="form-grid" style="margin-top: 1rem;">
+                          <div class="field">
+                            <label class="field-label" for="logic-weight">Logic weight</label>
+                            <input
+                              id="logic-weight"
+                              name="logicWeight"
+                              type="number"
+                              min="0"
+                              max="1"
+                              step="0.1"
+                              value="0.6"
+                              class="input"
+                            />
+                          </div>
+
+                          <div class="field">
+                            <label class="field-label" for="oop-weight">OOP weight</label>
+                            <input
+                              id="oop-weight"
+                              name="oopWeight"
+                              type="number"
+                              min="0"
+                              max="1"
+                              step="0.1"
+                              value="0.4"
+                              class="input"
+                            />
+                          </div>
+                        </div>
+                        <div class="field" style="margin-top: 1rem;">
+                          <label class="field-label" for="rule-config-file-name">Rule config reference</label>
+                          <input
+                            id="rule-config-file-name"
+                            name="ruleConfigFileName"
+                            class="input mono"
+                            placeholder="midterm-oop-rules.json"
+                          />
+                        </div>
+                      </article>
+                    </div>
+                  </section>
+
+                  <div class="status-line">
+                    <p id="form-message" class="data-sub">Ready to create a new assignment workspace.</p>
+                    <button type="submit" class="button button--primary">
+                      <span class="material-symbols-outlined">save</span>
+                      <span>Save assignment</span>
                     </button>
                   </div>
-
-                  <div class="p-6 space-y-6">
-                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <div>
-                        <label class="mb-2 block text-sm font-semibold"
-                          >Problem Name</label
-                        >
-                        <input
-                          type="text"
-                          value="OOP Basics"
-                          class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                        />
-                      </div>
-
-                      <div>
-                        <label class="mb-2 block text-sm font-semibold"
-                          >Entrypoint Class</label
-                        >
-                        <input
-                          type="text"
-                          value="Main"
-                          class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm font-mono outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                        />
-                      </div>
-
-                      <div class="md:col-span-2">
-                        <label class="mb-2 block text-sm font-semibold"
-                          >Problem Description</label
-                        >
-                        <textarea
-                          rows="4"
-                          placeholder="Enter problem instructions..."
-                          class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                        ></textarea>
-                      </div>
-                    </div>
-
-                    <!-- Test Case Preview -->
-                    <div>
-                      <div class="flex items-center justify-between mb-3">
-                        <div>
-                          <p class="text-sm font-extrabold">
-                            Test Cases Preview
-                          </p>
-                          <p class="text-xs text-text-sub">
-                            Imported test cases for this problem
-                          </p>
-                        </div>
-                      </div>
-
-                      <div
-                        class="overflow-x-auto pb-4 custom-scrollbar rounded-2xl border border-line"
-                      >
-                        <table class="min-w-full text-left whitespace-nowrap">
-                          <thead class="bg-slate-50">
-                            <tr>
-                              <th
-                                class="px-4 py-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 whitespace-nowrap"
-                              >
-                                Test Case ID
-                              </th>
-                              <th
-                                class="px-4 py-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 whitespace-normal min-w-[200px]"
-                              >
-                                Input
-                              </th>
-                              <th
-                                class="px-4 py-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 whitespace-normal min-w-[200px]"
-                              >
-                                Expected Output
-                              </th>
-                              <th
-                                class="px-4 py-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-500"
-                              >
-                                Weight
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody class="divide-y divide-line text-sm">
-                            <tr>
-                              <td class="px-4 py-4 font-mono text-text-sub whitespace-nowrap">
-                                TC-01
-                              </td>
-                              <td class="px-4 py-4 font-mono text-text-main whitespace-normal min-w-[200px]">
-                                "Alice", 25
-                              </td>
-                              <td class="px-4 py-4 font-mono text-text-main whitespace-normal min-w-[200px]">
-                                "User Alice created."
-                              </td>
-                              <td class="px-4 py-4 font-semibold">20%</td>
-                            </tr>
-                            <tr>
-                              <td class="px-4 py-4 font-mono text-text-sub whitespace-nowrap">
-                                TC-02
-                              </td>
-                              <td class="px-4 py-4 font-mono text-text-main whitespace-normal min-w-[200px]">
-                                "", -1
-                              </td>
-                              <td class="px-4 py-4 font-mono text-text-main whitespace-normal min-w-[200px]">
-                                "Invalid input error."
-                              </td>
-                              <td class="px-4 py-4 font-semibold">40%</td>
-                            </tr>
-                            <tr>
-                              <td class="px-4 py-4 font-mono text-text-sub whitespace-nowrap">
-                                TC-03
-                              </td>
-                              <td class="px-4 py-4 font-mono text-text-main whitespace-normal min-w-[200px]">
-                                "Bob", 150
-                              </td>
-                              <td class="px-4 py-4 font-mono text-text-main whitespace-normal min-w-[200px]">
-                                "Age too high error."
-                              </td>
-                              <td class="px-4 py-4 font-semibold">40%</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Problem Actions -->
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <button
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-bold text-text-main transition hover:bg-slate-50"
-                  >
-                    <span class="material-symbols-outlined text-[20px]"
-                      >add</span
-                    >
-                    Add Problem
-                  </button>
-
-                  <button
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-bold text-text-main transition hover:bg-slate-50"
-                  >
-                    <span class="material-symbols-outlined text-[20px]"
-                      >file_present</span
-                    >
-                    Import Test Cases (ZIP / CSV)
-                  </button>
-                </div>
+                </form>
               </div>
-            </div>
+            </article>
 
-            <!-- Right -->
-            <div class="space-y-8 xl:sticky xl:top-[88px] xl:self-start">
-              <div
-                id="grading-criteria"
-                class="rounded-2xl border border-line bg-card-bg p-6 shadow-soft"
-              >
-                <div class="flex items-center gap-3 mb-6">
-                  <div
-                    class="w-11 h-11 rounded-2xl bg-violetsoft flex items-center justify-center text-primary"
-                  >
-                    <span class="material-symbols-outlined">rule</span>
-                  </div>
-                  <div>
-                    <h3 class="text-lg font-extrabold tracking-tight">
-                      Grading Criteria
-                    </h3>
-                    <p class="text-sm text-text-sub">
-                      Assignment-level grading configuration.
-                    </p>
-                  </div>
-                </div>
-
-                <div class="space-y-6">
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold"
-                      >Grading Mode</label
-                    >
-                    <select
-                      class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                    >
-                      <option selected>JAVA_CORE</option>
-                      <option>OOP</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold"
-                      >Output Normalization</label
-                    >
-                    <select
-                      class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                    >
-                      <option selected>TRIM + NORMALIZE_NEWLINE</option>
-                      <option>EXACT_MATCH</option>
-                      <option>IGNORE_WHITESPACE</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <div class="mb-2 flex items-center justify-between">
-                      <label class="block text-sm font-semibold"
-                        >Plagiarism Threshold</label
-                      >
-                      <span class="text-sm font-bold text-primary">70%</span>
-                    </div>
-                    <input
-                      class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-primary"
-                      max="100"
-                      min="0"
-                      type="range"
-                      value="70"
-                    />
-                    <p class="mt-2 text-xs text-text-sub">
-                      Used before batch grading to flag highly similar
-                      submissions.
-                    </p>
-                  </div>
-
-                  <div>
-                    <label class="mb-3 block text-sm font-semibold"
-                      >Logic / OOP Weight Split</label
-                    >
-                    <div class="overflow-hidden rounded-xl border border-line">
-                      <div class="flex h-11 w-full">
-                        <div
-                          class="flex items-center justify-center bg-primary text-xs font-bold text-white"
-                          style="width: 60%"
-                        >
-                          60% Logic
-                        </div>
-                        <div
-                          class="flex items-center justify-center bg-indigo-100 text-xs font-bold text-primary"
-                          style="width: 40%"
-                        >
-                          40% OOP
-                        </div>
-                      </div>
-                    </div>
-                    <div class="mt-2 flex justify-between px-1">
-                      <span class="text-[11px] font-medium text-text-sub"
-                        >Functional Logic</span
-                      >
-                      <span class="text-[11px] font-medium text-text-sub"
-                        >Structural OOP</span
-                      >
-                    </div>
-                  </div>
-
-                  <div>
-                    <label class="mb-2 block text-sm font-semibold"
-                      >OOP Rules Config</label
-                    >
-                    <div
-                      class="rounded-2xl border-2 border-dashed border-line bg-slate-50 p-5 text-center"
-                    >
-                      <div
-                        class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-line text-primary"
-                      >
-                        <span class="material-symbols-outlined"
-                          >settings_input_component</span
-                        >
-                      </div>
-                      <p class="text-sm font-bold">
-                        Upload JSON / YAML Rule File
-                      </p>
-                      <p class="mt-1 text-xs leading-6 text-text-sub">
-                        If empty, the system uses the built-in default OOP rule
-                        set.
-                      </p>
-                      <button
-                        class="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-100"
-                      >
-                        <span class="material-symbols-outlined text-[20px]"
-                          >upload</span
-                        >
-                        Upload Rule File
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4"
-                  >
-                    <p class="text-xs leading-6 text-indigo-700">
-                      Use <span class="font-bold">JAVA_CORE</span> for standard
-                      test-case grading or
-                      <span class="font-bold">OOP</span> when structural rule
-                      validation is required.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
           </section>
         </main>
       </div>
     </div>
+
+    <template id="problem-template">
+      <article data-problem class="problem-card">
+        <div class="problem-card-head">
+          <div>
+            <p class="mini-kicker">Problem block</p>
+            <h3 class="problem-title problem-heading">Problem 1</h3>
+          </div>
+          <button type="button" class="button remove-problem">
+            <span class="material-symbols-outlined">delete</span>
+            <span>Remove</span>
+          </button>
+        </div>
+
+        <div class="form-grid" style="margin-top: 1rem;">
+          <div class="field">
+            <label class="field-label">Problem title</label>
+            <input required data-field="title" class="input" placeholder="Problem 1 - Collections" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">Entrypoint</label>
+            <input required data-field="entryPoint" class="input mono" value="Main" />
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label class="field-label">Problem description</label>
+            <textarea
+              required
+              data-field="description"
+              class="textarea"
+              placeholder="Describe the expected behavior and grading constraints."
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Test case count</label>
+            <input required data-field="testCaseCount" type="number" min="1" value="1" class="input" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">Logic weight</label>
+            <input required data-field="logicWeight" type="number" min="0" step="0.1" value="0.6" class="input" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">OOP weight</label>
+            <input required data-field="oopWeight" type="number" min="0" step="0.1" value="0.4" class="input" />
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <div class="panel" style="box-shadow: none; border: 1px solid rgba(15, 23, 42, 0.08);">
+              <div class="panel-head" style="padding: 1rem 1rem 0.5rem;">
+                <div>
+                  <p class="panel-kicker">Structured testcases</p>
+                  <h3 class="panel-title">Runtime cases for this problem</h3>
+                </div>
+                <button type="button" class="button add-testcase-button">
+                  <span class="material-symbols-outlined">add</span>
+                  <span>Add testcase</span>
+                </button>
+              </div>
+              <div class="panel-body" style="padding-top: 0.5rem;">
+                <div data-testcase-list class="stack"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <div class="panel" style="box-shadow: none; border: 1px solid rgba(15, 23, 42, 0.08);">
+              <div class="panel-head" style="padding: 1rem 1rem 0.5rem;">
+                <div>
+                  <p class="panel-kicker">Structured OOP rules</p>
+                  <h3 class="panel-title">Static design checks</h3>
+                </div>
+              </div>
+              <div class="panel-body" style="padding-top: 0.5rem;">
+                <div class="form-grid">
+                  <div class="field">
+                    <label class="field-label">Minimum classes / records</label>
+                    <input data-oop-field="minClassCount" type="number" min="0" class="input" placeholder="2" />
+                  </div>
+
+                  <label class="field" style="display: flex; align-items: center; gap: 0.75rem;">
+                    <input data-oop-field="requirePackageDeclaration" type="checkbox" />
+                    <span class="field-label" style="margin: 0;">Require package declaration</span>
+                  </label>
+
+                  <label class="field" style="display: flex; align-items: center; gap: 0.75rem;">
+                    <input data-oop-field="forbidPublicFields" type="checkbox" />
+                    <span class="field-label" style="margin: 0;">Forbid public fields</span>
+                  </label>
+
+                  <label class="field" style="display: flex; align-items: center; gap: 0.75rem;">
+                    <input data-oop-field="requireInheritance" type="checkbox" />
+                    <span class="field-label" style="margin: 0;">Require inheritance or interfaces</span>
+                  </label>
+
+                  <label class="field" style="display: flex; align-items: center; gap: 0.75rem;">
+                    <input data-oop-field="requireOverrideAnnotation" type="checkbox" />
+                    <span class="field-label" style="margin: 0;">Require @Override usage</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <div class="problem-card-head" style="padding: 0 0 0.75rem;">
+              <div>
+                <label class="field-label" style="margin-bottom: 0;">Config JSON</label>
+                <p class="data-sub" style="margin-top: 0.35rem;">
+                  Advanced JSON stays synchronized with the structured editor. Paste custom JSON, then apply it back
+                  into the builder if needed.
+                </p>
+              </div>
+              <button type="button" class="button apply-config-json-button">
+                <span class="material-symbols-outlined">sync</span>
+                <span>Apply JSON</span>
+              </button>
+            </div>
+            <textarea data-field="configJson" class="textarea mono" rows="10" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <template id="testcase-editor-template">
+      <article data-testcase-editor class="problem-card" style="box-shadow: none; border: 1px solid rgba(15, 23, 42, 0.08);">
+        <div class="problem-card-head">
+          <div>
+            <p class="mini-kicker">Testcase</p>
+            <h4 class="problem-title testcase-heading">Test Case 1</h4>
+          </div>
+          <button type="button" class="button remove-testcase-button">
+            <span class="material-symbols-outlined">delete</span>
+            <span>Remove</span>
+          </button>
+        </div>
+
+        <div class="form-grid" style="margin-top: 1rem;">
+          <div class="field">
+            <label class="field-label">Case ID</label>
+            <input data-testcase-field="id" class="input mono" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">Args (comma separated)</label>
+            <input data-testcase-field="args" class="input mono" placeholder="foo, 123, true" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">Expected exit code</label>
+            <input data-testcase-field="expectedExitCode" type="number" class="input" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">Timeout seconds</label>
+            <input data-testcase-field="timeoutSeconds" type="number" min="1" class="input" />
+          </div>
+
+          <div class="field">
+            <label class="field-label">Weight (%)</label>
+            <input data-testcase-field="weightPercent" type="number" min="0" max="100" class="input" />
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label class="field-label">STDIN</label>
+            <textarea
+              data-testcase-field="stdin"
+              class="textarea mono"
+              rows="3"
+              spellcheck="false"
+              placeholder="Input piped into the program"
+            ></textarea>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label class="field-label">Expected stdout (exact)</label>
+            <textarea data-testcase-field="expectedStdout" class="textarea mono" rows="3" spellcheck="false"></textarea>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label class="field-label">Expected stdout contains</label>
+            <input data-testcase-field="expectedStdoutContains" class="input mono" />
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script>
+      const assignmentForm = document.getElementById("assignment-form");
+      const problemList = document.getElementById("problem-list");
+      const template = document.getElementById("problem-template");
+      const testcaseEditorTemplate = document.getElementById("testcase-editor-template");
+      const formMessage = document.getElementById("form-message");
+
+      const refreshProblemHeadings = () => {
+        [...problemList.querySelectorAll("[data-problem]")].forEach((item, index) => {
+          const heading = item.querySelector(".problem-heading");
+          if (heading) {
+            heading.textContent = `Problem ${index + 1}`;
+          }
+        });
+      };
+
+      const createDefaultTestCase = (index = 1) => ({
+        id: `TC-${String(index).padStart(2, "0")}`,
+        args: [],
+        stdin: "",
+        expectedStdout: "",
+        expectedStdoutContains: "",
+        expectedExitCode: 0,
+        timeoutSeconds: 5,
+        weightPercent: 100,
+        __extra: {},
+      });
+
+      const buildDefaultProblemConfig = () => {
+        const mode = assignmentForm?.mode?.value || "JAVA_CORE";
+        const config = {
+          testCases: [createDefaultTestCase()],
+        };
+        if (mode === "OOP") {
+          config.oopRules = {
+            minClassCount: 2,
+            requirePackageDeclaration: true,
+          };
+        }
+        return config;
+      };
+
+      const createDefaultProblem = () => ({
+        title: "",
+        description: "",
+        entryPoint: "Main",
+        testCaseCount: 1,
+        logicWeight: 0.6,
+        oopWeight: 0.4,
+        configJson: JSON.stringify(buildDefaultProblemConfig(), null, 2),
+      });
+
+      const splitArgs = (value) =>
+        (value || "")
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+
+      const parseConfigJson = (rawValue) => {
+        let parsed;
+        try {
+          parsed = rawValue?.trim() ? JSON.parse(rawValue) : {};
+        } catch (error) {
+          throw new Error("Config JSON is not valid JSON.");
+        }
+
+        if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
+          throw new Error("Config JSON must be a JSON object.");
+        }
+
+        const knownRootKeys = new Set([
+          "testCases",
+          "oopRules",
+          "args",
+          "stdin",
+          "expectedStdout",
+          "expectedStdoutContains",
+          "expectedExitCode",
+          "timeoutSeconds",
+        ]);
+        const extraRoot = Object.fromEntries(
+          Object.entries(parsed).filter(([key]) => !knownRootKeys.has(key))
+        );
+
+        const rawOopRules =
+          parsed.oopRules && typeof parsed.oopRules === "object" && !Array.isArray(parsed.oopRules)
+            ? parsed.oopRules
+            : {};
+        const knownOopKeys = new Set([
+          "minClassCount",
+          "requirePackageDeclaration",
+          "forbidPublicFields",
+          "requireInheritance",
+          "requireOverrideAnnotation",
+        ]);
+        const oopRules = {
+          minClassCount:
+            rawOopRules.minClassCount === undefined || rawOopRules.minClassCount === null
+              ? ""
+              : rawOopRules.minClassCount,
+          requirePackageDeclaration: Boolean(rawOopRules.requirePackageDeclaration),
+          forbidPublicFields: Boolean(rawOopRules.forbidPublicFields),
+          requireInheritance: Boolean(rawOopRules.requireInheritance),
+          requireOverrideAnnotation: Boolean(rawOopRules.requireOverrideAnnotation),
+        };
+        const extraOopRules = Object.fromEntries(
+          Object.entries(rawOopRules).filter(([key]) => !knownOopKeys.has(key))
+        );
+
+        const toStructuredTestCase = (testCase, index) => {
+          const source = testCase && typeof testCase === "object" && !Array.isArray(testCase) ? testCase : {};
+          const knownTestCaseKeys = new Set([
+            "id",
+            "args",
+            "stdin",
+            "expectedStdout",
+            "expectedStdoutContains",
+            "expectedExitCode",
+            "timeoutSeconds",
+            "weightPercent",
+          ]);
+          return {
+            id: source.id || `TC-${String(index + 1).padStart(2, "0")}`,
+            args: Array.isArray(source.args) ? source.args.map(String) : [],
+            stdin: source.stdin || "",
+            expectedStdout: source.expectedStdout || "",
+            expectedStdoutContains: source.expectedStdoutContains || "",
+            expectedExitCode:
+              source.expectedExitCode === undefined || source.expectedExitCode === null
+                ? 0
+                : Number(source.expectedExitCode),
+            timeoutSeconds:
+              source.timeoutSeconds === undefined || source.timeoutSeconds === null
+                ? 5
+                : Number(source.timeoutSeconds),
+            weightPercent:
+              source.weightPercent === undefined || source.weightPercent === null
+                ? null
+                : Number(source.weightPercent),
+            __extra: Object.fromEntries(
+              Object.entries(source).filter(([key]) => !knownTestCaseKeys.has(key))
+            ),
+          };
+        };
+
+        const testCases =
+          Array.isArray(parsed.testCases) && parsed.testCases.length
+            ? parsed.testCases.map((testCase, index) => toStructuredTestCase(testCase, index))
+            : [
+                toStructuredTestCase(
+                  {
+                    id: "TC-01",
+                    args: parsed.args,
+                    stdin: parsed.stdin,
+                    expectedStdout: parsed.expectedStdout,
+                    expectedStdoutContains: parsed.expectedStdoutContains,
+                    expectedExitCode: parsed.expectedExitCode,
+                    timeoutSeconds: parsed.timeoutSeconds,
+                    weightPercent: 100,
+                  },
+                  0
+                ),
+              ];
+
+        return { testCases, oopRules, extraRoot, extraOopRules };
+      };
+
+      const refreshTestCaseHeadings = (problem) => {
+        [...problem.querySelectorAll("[data-testcase-editor]")].forEach((item, index) => {
+          const heading = item.querySelector(".testcase-heading");
+          if (heading) {
+            heading.textContent = `Test Case ${index + 1}`;
+          }
+        });
+      };
+
+      const addTestCaseEditor = (problem, testCase = createDefaultTestCase()) => {
+        const testcaseList = problem.querySelector("[data-testcase-list]");
+        const fragment = testcaseEditorTemplate.content.cloneNode(true);
+        const testcaseEditor = fragment.querySelector("[data-testcase-editor]");
+        testcaseEditor.dataset.extraCase = JSON.stringify(testCase.__extra || {});
+        testcaseEditor.querySelector("[data-testcase-field='id']").value = testCase.id || "";
+        testcaseEditor.querySelector("[data-testcase-field='args']").value = (testCase.args || []).join(", ");
+        testcaseEditor.querySelector("[data-testcase-field='stdin']").value = testCase.stdin || "";
+        testcaseEditor.querySelector("[data-testcase-field='expectedStdout']").value = testCase.expectedStdout || "";
+        testcaseEditor.querySelector("[data-testcase-field='expectedStdoutContains']").value =
+          testCase.expectedStdoutContains || "";
+        testcaseEditor.querySelector("[data-testcase-field='expectedExitCode']").value =
+          testCase.expectedExitCode ?? 0;
+        testcaseEditor.querySelector("[data-testcase-field='timeoutSeconds']").value =
+          testCase.timeoutSeconds ?? 5;
+        testcaseEditor.querySelector("[data-testcase-field='weightPercent']").value =
+          testCase.weightPercent ?? "";
+        testcaseList.appendChild(fragment);
+        refreshTestCaseHeadings(problem);
+      };
+
+      const renderProblemConfigBuilder = (problem, configJson) => {
+        const parsed = parseConfigJson(configJson);
+        problem.dataset.extraRoot = JSON.stringify(parsed.extraRoot || {});
+        problem.dataset.extraOopRules = JSON.stringify(parsed.extraOopRules || {});
+
+        const testcaseList = problem.querySelector("[data-testcase-list]");
+        testcaseList.innerHTML = "";
+        parsed.testCases.forEach((testCase) => addTestCaseEditor(problem, testCase));
+        if (!testcaseList.children.length) {
+          addTestCaseEditor(problem);
+        }
+
+        const oopFields = {
+          minClassCount: problem.querySelector("[data-oop-field='minClassCount']"),
+          requirePackageDeclaration: problem.querySelector("[data-oop-field='requirePackageDeclaration']"),
+          forbidPublicFields: problem.querySelector("[data-oop-field='forbidPublicFields']"),
+          requireInheritance: problem.querySelector("[data-oop-field='requireInheritance']"),
+          requireOverrideAnnotation: problem.querySelector("[data-oop-field='requireOverrideAnnotation']"),
+        };
+        oopFields.minClassCount.value = parsed.oopRules.minClassCount === "" ? "" : parsed.oopRules.minClassCount;
+        oopFields.requirePackageDeclaration.checked = parsed.oopRules.requirePackageDeclaration;
+        oopFields.forbidPublicFields.checked = parsed.oopRules.forbidPublicFields;
+        oopFields.requireInheritance.checked = parsed.oopRules.requireInheritance;
+        oopFields.requireOverrideAnnotation.checked = parsed.oopRules.requireOverrideAnnotation;
+      };
+
+      const buildProblemConfigFromEditor = (problem) => {
+        const extraRoot = JSON.parse(problem.dataset.extraRoot || "{}");
+        const extraOopRules = JSON.parse(problem.dataset.extraOopRules || "{}");
+        const testCases = [...problem.querySelectorAll("[data-testcase-editor]")].map((testcaseEditor, index) => {
+          const extraCase = JSON.parse(testcaseEditor.dataset.extraCase || "{}");
+          const testCase = {
+            ...extraCase,
+            id:
+              testcaseEditor.querySelector("[data-testcase-field='id']").value.trim() ||
+              `TC-${String(index + 1).padStart(2, "0")}`,
+            args: splitArgs(testcaseEditor.querySelector("[data-testcase-field='args']").value),
+            stdin: testcaseEditor.querySelector("[data-testcase-field='stdin']").value,
+            expectedStdout: testcaseEditor.querySelector("[data-testcase-field='expectedStdout']").value,
+            expectedStdoutContains: testcaseEditor
+              .querySelector("[data-testcase-field='expectedStdoutContains']")
+              .value.trim(),
+            expectedExitCode: Number(
+              testcaseEditor.querySelector("[data-testcase-field='expectedExitCode']").value || 0
+            ),
+            timeoutSeconds: Number(
+              testcaseEditor.querySelector("[data-testcase-field='timeoutSeconds']").value || 5
+            ),
+          };
+          const weightValue = testcaseEditor.querySelector("[data-testcase-field='weightPercent']").value;
+          if (weightValue !== "") {
+            testCase.weightPercent = Number(weightValue);
+          }
+          if (!testCase.args.length) {
+            delete testCase.args;
+          }
+          if (!testCase.stdin) {
+            delete testCase.stdin;
+          }
+          if (!testCase.expectedStdout) {
+            delete testCase.expectedStdout;
+          }
+          if (!testCase.expectedStdoutContains) {
+            delete testCase.expectedStdoutContains;
+          }
+          if (testCase.expectedExitCode === 0) {
+            delete testCase.expectedExitCode;
+          }
+          if (testCase.timeoutSeconds === 5) {
+            delete testCase.timeoutSeconds;
+          }
+          return testCase;
+        });
+
+        const oopRules = {
+          ...extraOopRules,
+        };
+        const minClassCount = problem.querySelector("[data-oop-field='minClassCount']").value;
+        if (minClassCount !== "") {
+          oopRules.minClassCount = Number(minClassCount);
+        }
+        if (problem.querySelector("[data-oop-field='requirePackageDeclaration']").checked) {
+          oopRules.requirePackageDeclaration = true;
+        }
+        if (problem.querySelector("[data-oop-field='forbidPublicFields']").checked) {
+          oopRules.forbidPublicFields = true;
+        }
+        if (problem.querySelector("[data-oop-field='requireInheritance']").checked) {
+          oopRules.requireInheritance = true;
+        }
+        if (problem.querySelector("[data-oop-field='requireOverrideAnnotation']").checked) {
+          oopRules.requireOverrideAnnotation = true;
+        }
+
+        const config = {
+          ...extraRoot,
+          testCases,
+        };
+        if (Object.keys(oopRules).length > 0) {
+          config.oopRules = oopRules;
+        }
+        return config;
+      };
+
+      const syncConfigJsonFromEditor = (problem) => {
+        const config = buildProblemConfigFromEditor(problem);
+        problem.querySelector("[data-field='configJson']").value = JSON.stringify(config, null, 2);
+        problem.querySelector("[data-field='testCaseCount']").value = config.testCases.length;
+      };
+
+      const addProblem = (problemData = createDefaultProblem()) => {
+        const fragment = template.content.cloneNode(true);
+        const problem = fragment.querySelector("[data-problem]");
+        problem.querySelector("[data-field='title']").value = problemData.title || "";
+        problem.querySelector("[data-field='description']").value = problemData.description || "";
+        problem.querySelector("[data-field='entryPoint']").value = problemData.entryPoint || "Main";
+        problem.querySelector("[data-field='testCaseCount']").value = problemData.testCaseCount ?? 1;
+        problem.querySelector("[data-field='logicWeight']").value = problemData.logicWeight ?? 0.6;
+        problem.querySelector("[data-field='oopWeight']").value = problemData.oopWeight ?? 0.4;
+        const configJson = problemData.configJson || JSON.stringify(buildDefaultProblemConfig(), null, 2);
+        problem.querySelector("[data-field='configJson']").value = configJson;
+        renderProblemConfigBuilder(problem, configJson);
+        syncConfigJsonFromEditor(problem);
+        problemList.appendChild(fragment);
+        refreshProblemHeadings();
+      };
+
+      document.getElementById("add-problem").addEventListener("click", () => addProblem());
+
+      problemList.addEventListener("click", (event) => {
+        if (event.target.closest(".add-testcase-button")) {
+          const problem = event.target.closest("[data-problem]");
+          addTestCaseEditor(
+            problem,
+            createDefaultTestCase(problem.querySelectorAll("[data-testcase-editor]").length + 1)
+          );
+          syncConfigJsonFromEditor(problem);
+          return;
+        }
+
+        if (event.target.closest(".remove-testcase-button")) {
+          const problem = event.target.closest("[data-problem]");
+          const testcaseEditor = event.target.closest("[data-testcase-editor]");
+          const testcaseList = problem.querySelector("[data-testcase-list]");
+          if (testcaseList.children.length === 1) {
+            formMessage.textContent = "Each problem needs at least one testcase.";
+            return;
+          }
+          testcaseEditor.remove();
+          refreshTestCaseHeadings(problem);
+          syncConfigJsonFromEditor(problem);
+          return;
+        }
+
+        if (event.target.closest(".apply-config-json-button")) {
+          const problem = event.target.closest("[data-problem]");
+          const configInput = problem.querySelector("[data-field='configJson']");
+          try {
+            renderProblemConfigBuilder(problem, configInput.value);
+            syncConfigJsonFromEditor(problem);
+            formMessage.textContent = "Config JSON applied into the structured editor.";
+          } catch (error) {
+            formMessage.textContent = error.message || "Failed to apply config JSON.";
+          }
+          return;
+        }
+
+        if (!event.target.closest(".remove-problem")) {
+          return;
+        }
+
+        const problem = event.target.closest("[data-problem]");
+        if (problemList.children.length === 1) {
+          formMessage.textContent = "At least one problem block is required.";
+          return;
+        }
+
+        problem.remove();
+        refreshProblemHeadings();
+      });
+
+      problemList.addEventListener("input", (event) => {
+        const problem = event.target.closest("[data-problem]");
+        if (!problem) {
+          return;
+        }
+        if (event.target.matches("[data-field='configJson']")) {
+          return;
+        }
+        syncConfigJsonFromEditor(problem);
+      });
+
+      problemList.addEventListener("change", (event) => {
+        const problem = event.target.closest("[data-problem]");
+        if (!problem) {
+          return;
+        }
+        if (event.target.matches("[data-field='configJson']")) {
+          return;
+        }
+        syncConfigJsonFromEditor(problem);
+      });
+
+      assignmentForm.mode.addEventListener("change", () => {
+        if (assignmentForm.mode.value === "JAVA_CORE") {
+          formMessage.textContent = "Mode switched to JAVA_CORE. Existing OOP rules remain editable per problem.";
+          return;
+        }
+        formMessage.textContent = "Mode switched to OOP. New problem blocks will start with default OOP rules.";
+      });
+
+      assignmentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        [...problemList.querySelectorAll("[data-problem]")].forEach((problem) => syncConfigJsonFromEditor(problem));
+        const payload = {
+          assignmentCode: assignmentForm.assignmentCode.value.trim(),
+          name: assignmentForm.name.value.trim(),
+          semester: assignmentForm.semester.value.trim(),
+          mode: assignmentForm.mode.value,
+          description: assignmentForm.description.value.trim(),
+          descriptionFileName: assignmentForm.descriptionFileName.value.trim() || null,
+          normalizationRules: assignmentForm.normalizationRules.value.trim(),
+          plagiarismThreshold: Number(assignmentForm.plagiarismThreshold.value),
+          logicWeight: Number(assignmentForm.logicWeight.value),
+          oopWeight: Number(assignmentForm.oopWeight.value),
+          ruleConfigFileName: assignmentForm.ruleConfigFileName.value.trim() || null,
+          status: assignmentForm.status.value,
+          problems: [...problemList.querySelectorAll("[data-problem]")].map((problem) => ({
+            title: problem.querySelector("[data-field='title']").value.trim(),
+            description: problem.querySelector("[data-field='description']").value.trim(),
+            entryPoint: problem.querySelector("[data-field='entryPoint']").value.trim(),
+            testCaseCount: Number(problem.querySelector("[data-field='testCaseCount']").value),
+            logicWeight: Number(problem.querySelector("[data-field='logicWeight']").value),
+            oopWeight: Number(problem.querySelector("[data-field='oopWeight']").value),
+            configJson: problem.querySelector("[data-field='configJson']").value.trim() || "{}",
+          })),
+        };
+
+        try {
+          if (!payload.problems.length) {
+            throw new Error("At least one problem block is required.");
+          }
+          if (Math.abs((payload.logicWeight + payload.oopWeight) - 1) > 0.001) {
+            throw new Error("Logic/OOP weight split must sum to 1.0.");
+          }
+
+          formMessage.textContent = "Saving assignment workspace...";
+
+          const response = await fetch("/api/assignments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || "Failed to save assignment.");
+          }
+
+          const data = await response.json();
+          window.location.href = `/assignments/${data.id}`;
+        } catch (error) {
+          formMessage.textContent = error.message || "Failed to save assignment.";
+        }
+      });
+
+      addProblem();
+    </script>
   </body>
 </html>

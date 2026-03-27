@@ -15,6 +15,7 @@ import com.group4.javagrader.repository.SubmissionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
+@ConditionalOnProperty(prefix = "app.seed", name = "enabled", havingValue = "true")
 public class DataSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
@@ -123,23 +125,30 @@ public class DataSeeder implements CommandLineRunner {
 
     private Assignment persistAssignment(AssignmentSeed seed) {
         Assignment assignment = new Assignment();
+        String slug = slugify(seed.getName());
+        boolean oopMode = seed.getMode() == AssignmentMode.OOP;
         assignment.setName(seed.getName());
+        assignment.setAssignmentCode(DETAIL_ASSIGNMENT_NAME.equals(seed.getName()) ? "MIDTERM-OOP" : slug.toUpperCase());
         assignment.setMode(seed.getMode());
         assignment.setSemester(SEMESTER);
         assignment.setDescription(seed.getDescription());
+        assignment.setDescriptionFileName(slug + ".pdf");
         assignment.setNormalizationRules("TRIM + NORMALIZE_NEWLINE");
         assignment.setPlagiarismThreshold(70);
+        assignment.setLogicWeight(oopMode ? 0.6 : 1.0);
+        assignment.setOopWeight(oopMode ? 0.4 : 0.0);
+        assignment.setRuleConfigFileName(oopMode ? slug + "-rules.json" : null);
         assignment.setStatus(seed.getStatus());
         assignment.setCreatedAt(Instant.now());
         assignment.getProblems().clear();
 
         if (DETAIL_ASSIGNMENT_NAME.equals(seed.getName())) {
             assignment.addProblem(buildProblem("Problem 1 · Class Design Basics",
-                    "Encapsulation, constructor, field access", "Main", 3, 0.6, 0.4));
+                    "Encapsulation, constructor, field access", "Main", 3, 0.6, 0.4, true));
             assignment.addProblem(buildProblem("Problem 2 · Inheritance Engine",
-                    "Base class usage and overriding behavior", "InheritanceEngine", 3, 0.5, 0.5));
+                    "Base class usage and overriding behavior", "InheritanceEngine", 3, 0.5, 0.5, true));
             assignment.addProblem(buildProblem("Problem 3 · Collection Operations",
-                    "List handling and output formatting", "CollectionsModule", 4, 0.4, 0.6));
+                    "List handling and output formatting", "CollectionsModule", 4, 0.4, 0.6, true));
         } else {
             assignment.addProblem(buildProblem(
                     seed.getName() + " Problem",
@@ -147,13 +156,14 @@ public class DataSeeder implements CommandLineRunner {
                     "Main",
                     5,
                     0.5,
-                    0.5));
+                    0.5,
+                    oopMode));
         }
         return assignmentRepository.save(assignment);
     }
 
     private Problem buildProblem(String title, String description, String entryPoint,
-                                 int testCases, double logicWeight, double oopWeight) {
+                                 int testCases, double logicWeight, double oopWeight, boolean oopMode) {
         Problem problem = new Problem();
         problem.setTitle(title);
         problem.setDescription(description);
@@ -161,8 +171,32 @@ public class DataSeeder implements CommandLineRunner {
         problem.setTestCaseCount(testCases);
         problem.setLogicWeight(logicWeight);
         problem.setOopWeight(oopWeight);
-        problem.setConfigJson("{}");
+        problem.setConfigJson(defaultProblemConfigJson(testCases, oopMode));
         return problem;
+    }
+
+    private String defaultProblemConfigJson(int testCases, boolean oopMode) {
+        int safeCount = Math.max(1, testCases);
+        StringBuilder builder = new StringBuilder("{\"testCases\":[");
+        for (int index = 1; index <= safeCount; index++) {
+            if (index > 1) {
+                builder.append(",");
+            }
+            builder.append("{\"id\":\"TC-");
+            if (index < 10) {
+                builder.append("0");
+            }
+            builder.append(index).append("\",\"expectedExitCode\":0}");
+        }
+        builder.append("]");
+        if (oopMode) {
+            builder.append(",\"oopRules\":{")
+                    .append("\"minClassCount\":2,")
+                    .append("\"requirePackageDeclaration\":true")
+                    .append("}");
+        }
+        builder.append("}");
+        return builder.toString();
     }
 
     private List<Submission> seedSubmissions(Map<String, Assignment> assignments,
@@ -365,6 +399,8 @@ public class DataSeeder implements CommandLineRunner {
 
     private String buildReportDetailJson() {
         return "{" +
+                "\"passedTestCases\":2," +
+                "\"totalTestCases\":3," +
                 "\"problems\":[{" +
                 "\"title\":\"Problem 1 · Class Design\",\"score\":3.0,\"max\":3.0},{" +
                 "\"title\":\"Problem 2 · Inheritance\",\"score\":2.5,\"max\":3.0},{" +

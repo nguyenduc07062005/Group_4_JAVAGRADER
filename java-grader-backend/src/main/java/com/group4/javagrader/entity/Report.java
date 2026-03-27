@@ -22,10 +22,10 @@ public class Report {
 
     private String downloadUrl;
 
-    @Column(length = 4000)
+    @Lob
     private String detailJson;
 
-    @Column(length = 4000)
+    @Lob
     private String detailText;
 
     // getters and setters

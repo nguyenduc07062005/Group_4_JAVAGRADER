@@ -28,9 +28,6 @@ public class DashboardService {
         int blocked = (int) submissionRepository.countByStatus(SubmissionStatus.PLAGIARISM_BLOCKED);
         int javaCore = (int) assignmentRepository.countByMode(AssignmentMode.JAVA_CORE);
         int oop = (int) assignmentRepository.countByMode(AssignmentMode.OOP);
-        if (totalAssignments == 0) {
-            return new DashboardSummaryDto(12, 720, 5, 9, 3, 7, 5);
-        }
         return new DashboardSummaryDto(
                 totalAssignments,
                 totalSubmissions,

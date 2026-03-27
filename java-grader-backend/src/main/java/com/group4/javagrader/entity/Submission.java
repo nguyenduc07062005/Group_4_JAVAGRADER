@@ -18,6 +18,13 @@ public class Submission {
 
     private String fileName;
 
+    private String storagePath;
+
+    private String workspacePath;
+
+    @Column(length = 128)
+    private String contentFingerprint;
+
     private Instant submittedAt;
 
     @Enumerated(EnumType.STRING)
@@ -70,6 +77,30 @@ public class Submission {
 
     public void setFileName(String fileName) {
         this.fileName = fileName;
+    }
+
+    public String getStoragePath() {
+        return storagePath;
+    }
+
+    public void setStoragePath(String storagePath) {
+        this.storagePath = storagePath;
+    }
+
+    public String getWorkspacePath() {
+        return workspacePath;
+    }
+
+    public void setWorkspacePath(String workspacePath) {
+        this.workspacePath = workspacePath;
+    }
+
+    public String getContentFingerprint() {
+        return contentFingerprint;
+    }
+
+    public void setContentFingerprint(String contentFingerprint) {
+        this.contentFingerprint = contentFingerprint;
     }
 
     public Instant getSubmittedAt() {

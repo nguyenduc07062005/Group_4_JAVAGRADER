@@ -10,4 +10,8 @@ public interface PlagiarismFlagRepository extends JpaRepository<PlagiarismFlag, 
     long countByStatus(PlagiarismStatus status);
 
     List<PlagiarismFlag> findByStatus(PlagiarismStatus status);
+
+    List<PlagiarismFlag> findByAssignmentId(Long assignmentId);
+
+    List<PlagiarismFlag> findByAssignmentIdAndStatus(Long assignmentId, PlagiarismStatus status);
 }

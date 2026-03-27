@@ -11,6 +11,7 @@ public class SubmissionDto {
     private String assignmentName;
     private String studentId;
     private String fileName;
+    private String storagePath;
     private Instant submittedAt;
     private SubmissionStatus status;
     private Double score;
@@ -24,6 +25,7 @@ public class SubmissionDto {
                          String assignmentName,
                          String studentId,
                          String fileName,
+                         String storagePath,
                          Instant submittedAt,
                          SubmissionStatus status,
                          Double score,
@@ -33,6 +35,7 @@ public class SubmissionDto {
         this.assignmentName = assignmentName;
         this.studentId = studentId;
         this.fileName = fileName;
+        this.storagePath = storagePath;
         this.submittedAt = submittedAt;
         this.status = status;
         this.score = score;
@@ -77,6 +80,14 @@ public class SubmissionDto {
 
     public void setFileName(String fileName) {
         this.fileName = fileName;
+    }
+
+    public String getStoragePath() {
+        return storagePath;
+    }
+
+    public void setStoragePath(String storagePath) {
+        this.storagePath = storagePath;
     }
 
     public Instant getSubmittedAt() {

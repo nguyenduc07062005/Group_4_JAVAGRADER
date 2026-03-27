@@ -5,6 +5,7 @@ import com.group4.javagrader.entity.AssignmentMode;
 public class AssignmentSummaryDto {
 
     private Long id;
+    private String assignmentCode;
     private String name;
     private String semester;
     private AssignmentMode mode;
@@ -16,6 +17,7 @@ public class AssignmentSummaryDto {
     }
 
     public AssignmentSummaryDto(Long id,
+                                String assignmentCode,
                                 String name,
                                 String semester,
                                 AssignmentMode mode,
@@ -23,6 +25,7 @@ public class AssignmentSummaryDto {
                                 int studentCount,
                                 String status) {
         this.id = id;
+        this.assignmentCode = assignmentCode;
         this.name = name;
         this.semester = semester;
         this.mode = mode;
@@ -37,6 +40,14 @@ public class AssignmentSummaryDto {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getAssignmentCode() {
+        return assignmentCode;
+    }
+
+    public void setAssignmentCode(String assignmentCode) {
+        this.assignmentCode = assignmentCode;
     }
 
     public String getName() {

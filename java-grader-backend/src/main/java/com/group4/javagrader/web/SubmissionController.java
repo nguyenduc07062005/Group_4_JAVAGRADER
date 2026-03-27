@@ -5,7 +5,9 @@ import com.group4.javagrader.dto.SubmissionDto;
 import com.group4.javagrader.dto.SubmissionStatusUpdateRequest;
 import com.group4.javagrader.service.SubmissionService;
 import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -28,6 +30,13 @@ public class SubmissionController {
     public SubmissionDto createSubmission(@PathVariable Long assignmentId,
                                           @Valid @RequestBody SubmissionCreateRequest request) {
         return submissionService.createSubmission(assignmentId, request);
+    }
+
+    @PostMapping(value = "/assignments/{assignmentId}/submissions/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Upload one or more ZIP submissions")
+    public List<SubmissionDto> uploadSubmissions(@PathVariable Long assignmentId,
+                                                 @RequestPart("files") MultipartFile[] files) {
+        return submissionService.uploadSubmissions(assignmentId, files);
     }
 
     @GetMapping("/assignments/{assignmentId}/submissions")

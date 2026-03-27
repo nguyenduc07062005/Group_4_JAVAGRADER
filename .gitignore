@@ -27,6 +27,10 @@ Desktop.ini
 
 # Java Grader specifics
 java-grader-backend/target/
+java-grader-backend/data/
+data/
+.env
 node_modules/
 dist/
 .claude/
+/.metadata/

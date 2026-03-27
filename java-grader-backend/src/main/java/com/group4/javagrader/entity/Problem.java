@@ -25,7 +25,7 @@ public class Problem {
 
     private double oopWeight;
 
-    @Column(length = 4000)
+    @Lob
     private String configJson;
 
     // getters and setters

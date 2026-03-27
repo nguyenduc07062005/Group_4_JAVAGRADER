@@ -1,32 +1,30 @@
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
 
 spring:
-  datasource:
-    url: jdbc:h2:mem:javagrader;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: password
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+  profiles:
+    default: h2
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
   sql:
     init:
       mode: never
 
+app:
+  seed:
+    enabled: ${APP_SEED_ENABLED:false}
+  storage:
+    uploads-dir: ${APP_UPLOADS_DIR:./data/uploads}
+    workspaces-dir: ${APP_WORKSPACES_DIR:./data/workspaces}
+    exports-dir: ${APP_EXPORTS_DIR:./data/exports}
+    reports-dir: ${APP_REPORTS_DIR:./data/reports}
+    assignment-assets-dir: ${APP_ASSIGNMENT_ASSETS_DIR:./data/assignment-assets}
+
 logging:
   level:
     root: INFO
-    org.hibernate.SQL: DEBUG
-    org.hibernate.orm.jdbc.bind: TRACE
 
 springdoc:
   swagger-ui:

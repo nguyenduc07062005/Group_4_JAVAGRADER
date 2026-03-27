@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="fragments/head :: appHead('Assignments')"></head>
+  <body>
+    <div class="app-shell">
+      <aside th:replace="fragments/sidebar :: appSidebar(${activeSection})"></aside>
+
+      <div class="app-page">
+        <header class="page-header">
+          <div class="page-header-inner">
+            <div>
+              <p class="eyebrow">Assignments</p>
+              <h1 class="page-title">Quan ly assignment</h1>
+              <p class="page-copy">Loc, tao moi, mo chi tiet va vao man batch.</p>
+            </div>
+
+            <div class="page-actions">
+              <a href="/assignments/new" class="button button--primary">
+                <span>Tao assignment</span>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Bo loc</p>
+                <h2 class="panel-title">Loc assignment</h2>
+              </div>
+            </div>
+            <div class="panel-body">
+              <form class="filters-grid" method="get" th:action="@{/assignments}">
+                <div class="field">
+                  <label class="field-label" for="semester">Semester</label>
+                  <select id="semester" name="semester" class="select">
+                    <option value="" th:selected="${selectedSemester == 'ALL'}">Tat ca</option>
+                    <option
+                      th:each="semester : ${semesterOptions}"
+                      th:value="${semester}"
+                      th:text="${semester}"
+                      th:selected="${selectedSemester == semester}"
+                    ></option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="mode">Mode</label>
+                  <select id="mode" name="mode" class="select">
+                    <option value="" th:selected="${selectedMode == 'ALL'}">Tat ca</option>
+                    <option value="JAVA_CORE" th:selected="${selectedMode == 'JAVA_CORE'}">JAVA_CORE</option>
+                    <option value="OOP" th:selected="${selectedMode == 'OOP'}">OOP</option>
+                  </select>
+                </div>
+
+                <button class="button button--primary" type="submit">
+                  <span>Loc</span>
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Danh sach</p>
+                <h2 class="panel-title">Assignments</h2>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Code</th>
+                    <th>Semester</th>
+                    <th>Mode</th>
+                    <th>Status</th>
+                    <th>Submissions</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="assignment : ${assignments}">
+                    <td class="data-main" th:text="${assignment.name}">Assignment</td>
+                    <td class="mono" th:text="${assignment.assignmentCode}">CODE</td>
+                    <td th:text="${assignment.semester}">Semester</td>
+                    <td th:text="${assignment.mode}">Mode</td>
+                    <td th:text="${assignment.status}">Status</td>
+                    <td th:text="${assignment.submittedCount}">0</td>
+                    <td>
+                      <div class="page-actions">
+                        <a th:href="@{/assignments/{id}(id=${assignment.id})}" class="button">
+                          <span>Chi tiet</span>
+                        </a>
+                        <a th:href="@{/assignments/{id}/batch(id=${assignment.id})}" class="button button--primary">
+                          <span>Batch</span>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(assignments)}">
+                    <td colspan="7" class="empty-state">Khong co assignment nao.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

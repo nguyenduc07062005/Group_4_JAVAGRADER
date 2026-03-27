@@ -1,726 +1,175 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Batch Grading - Java Code Grader</title>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="fragments/head :: appHead('Batch Grading')"></head>
+  <body>
+    <div class="app-shell">
+      <aside th:replace="fragments/sidebar :: appSidebar(${activeSection})"></aside>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              primary: "#4F46E5",
-              "primary-dark": "#3730A3",
-              "page-bg": "#F7F8FA",
-              "card-bg": "#FFFFFF",
-              "text-main": "#0F172A",
-              "text-sub": "#64748B",
-              line: "#E5E7EB",
-              success: "#059669",
-              warning: "#D97706",
-              danger: "#DC2626",
-              info: "#2563EB",
-              violetsoft: "#F5F3FF",
-            },
-            fontFamily: {
-              sans: ["Inter", "sans-serif"],
-              mono: ["JetBrains Mono", "monospace"],
-            },
-            boxShadow: {
-              soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
-            },
-            borderRadius: {
-              xl: "14px",
-              "2xl": "18px",
-            },
-          },
-        },
-      };
-    </script>
-
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-      }
-      .material-symbols-outlined {
-        font-variation-settings:
-          "FILL" 0,
-          "wght" 500,
-          "GRAD" 0,
-          "opsz" 24;
-      }
-    </style>
-  </head>
-
-  <body class="bg-page-bg text-text-main">
-    <div class="flex min-h-screen">
-      <!-- Sidebar -->
-      <aside
-        class="hidden lg:flex w-72 shrink-0 flex-col border-r border-line bg-slate-950 text-white"
-      >
-        <div class="px-6 py-6 border-b border-slate-800">
-          <a href="/" class="flex items-center gap-3">
-            <div
-              class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
-            >
-              <span class="material-symbols-outlined text-white">terminal</span>
-            </div>
+      <div class="app-page">
+        <header class="page-header">
+          <div class="page-header-inner">
             <div>
-              <h1 class="text-lg font-extrabold tracking-tight">
-                Java Code Grader
-              </h1>
-              <p class="text-xs text-slate-400">Teacher workspace</p>
-            </div>
-          </a>
-        </div>
-
-        <nav class="flex-1 px-4 py-5 space-y-1">
-          <a
-            href="/"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">dashboard</span>
-            Dashboard
-          </a>
-
-          <a
-            href="/create-assignment"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">add_box</span>
-            Create Assignment
-          </a>
-
-          <a
-            href="/assignment-detail"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">assignment</span>
-            Assignment Detail
-          </a>
-
-          <a
-            href="/batch-grading"
-            class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white"
-          >
-            <span class="material-symbols-outlined">hub</span>
-            Batch Grading
-          </a>
-
-          <a
-            href="/report"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">article</span>
-            Reports
-          </a>
-
-          <a
-            href="/exports"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">download</span>
-            Exports
-          </a>
-        </nav>
-
-        <div class="border-t border-slate-800 p-4">
-          <a
-            href="/login"
-            class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span class="material-symbols-outlined">logout</span>
-            Sign out
-          </a>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <div class="flex-1 min-w-0">
-        <!-- Topbar -->
-        <header
-          class="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur"
-        >
-          <div class="flex items-center justify-between px-5 py-4 sm:px-8">
-            <div class="flex items-center gap-4">
-              <a href="/" class="lg:hidden flex items-center gap-3">
-                <div
-                  class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"
-                >
-                  <span class="material-symbols-outlined text-white"
-                    >terminal</span
-                  >
-                </div>
-                <div>
-                  <p class="text-sm font-extrabold tracking-tight">
-                    Java Code Grader
-                  </p>
-                  <p class="text-[11px] text-text-sub">Teacher workspace</p>
-                </div>
-              </a>
-
-              <div class="hidden sm:block">
-                <p
-                  class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-                >
-                  Assignment Workspace
-                </p>
-                <h2 class="text-lg font-extrabold tracking-tight">
-                  Batch Grading
-                </h2>
-              </div>
+              <p class="eyebrow">Batch</p>
+              <h1 class="page-title" th:text="${assignment.name}">Assignment</h1>
+              <p class="page-copy">Chay plagiarism, chay batch grading va xem queue.</p>
             </div>
 
-            <div class="flex items-center gap-3">
-              <a
-                href="/assignment-detail"
-                class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-text-main transition hover:bg-slate-50"
-              >
-                <span class="material-symbols-outlined text-[20px]"
-                  >arrow_back</span
-                >
-                Back
+            <div class="page-actions">
+              <a th:href="@{/assignments/{id}(id=${assignment.id})}" class="button">
+                <span>Assignment detail</span>
               </a>
-
-              <div class="hidden sm:flex items-center gap-3 pl-2">
-                <div class="text-right">
-                  <p class="text-xs font-semibold text-text-main">
-                    Dr. Minh Duc
-                  </p>
-                  <p
-                    class="text-[10px] uppercase tracking-wider text-text-sub font-bold"
-                  >
-                    Teacher
-                  </p>
-                </div>
-                <div
-                  class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center border border-line"
-                >
-                  <span class="material-symbols-outlined text-slate-600"
-                    >account_circle</span
-                  >
-                </div>
-              </div>
+              <a th:href="@{/plagiarism(assignmentId=${assignment.id})}" class="button">
+                <span>Plagiarism</span>
+              </a>
+              <a th:href="@{/exports(assignmentId=${assignment.id})}" class="button button--primary">
+                <span>Exports</span>
+              </a>
             </div>
           </div>
         </header>
 
-        <!-- Content -->
-        <main class="p-5 sm:p-8">
-          <!-- Header -->
-          <section class="mb-6">
-            <div
-              class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between"
-            >
+        <main class="page-content">
+          <section class="panel">
+            <div class="panel-head">
               <div>
-                <div class="flex items-center gap-2 text-sm text-text-sub mb-2">
-                  <a href="/" class="hover:text-primary">Dashboard</a>
-                  <span class="material-symbols-outlined text-[18px]"
-                    >chevron_right</span
-                  >
-                  <a href="/assignment-detail" class="hover:text-primary"
-                    >Assignment Detail</a
-                  >
-                  <span class="material-symbols-outlined text-[18px]"
-                    >chevron_right</span
-                  >
-                  <span class="font-medium text-text-main">Batch Grading</span>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                  <h1
-                    class="text-3xl sm:text-4xl font-extrabold tracking-tight"
-                  >
-                    Batch Grading Monitor
-                  </h1>
-                  <span
-                    class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info"
-                  >
-                    IN PROGRESS
-                  </span>
-                </div>
-
-                <p class="mt-2 text-sm sm:text-base text-text-sub">
-                  Track grading progress for
-                  <span class="font-semibold text-text-main"
-                    >OOP - Student Management Project</span
-                  >
-                  across parallel workers.
-                </p>
+                <p class="panel-kicker">Actions</p>
+                <h2 class="panel-title">Chay xu ly</h2>
               </div>
+            </div>
 
-              <div class="flex flex-wrap gap-3">
-                <a
-                  href="/plagiarism"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-slate-50"
-                >
-                  <span class="material-symbols-outlined text-[20px]"
-                    >shield</span
-                  >
-                  Review Plagiarism
-                </a>
-
-                <a
-                  href="/report"
-                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-dark shadow-lg shadow-indigo-200"
-                >
-                  <span class="material-symbols-outlined text-[20px]"
-                    >article</span
-                  >
-                  Open Report
-                </a>
+            <div class="panel-body">
+              <div class="status-line">
+                <p id="batch-message" class="data-sub">San sang chay.</p>
+                <div class="page-actions">
+                  <button id="run-assignment-plagiarism" type="button" class="button">
+                    <span>Run plagiarism</span>
+                  </button>
+                  <button id="start-batch-grading" type="button" class="button button--primary">
+                    <span>Start batch</span>
+                  </button>
+                </div>
               </div>
             </div>
           </section>
 
-          <!-- Summary -->
-          <section
-            class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 mb-8"
-          >
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Total Jobs
-              </p>
-              <h3 class="mt-3 text-3xl font-extrabold tracking-tight">45</h3>
-              <p class="mt-4 text-sm text-text-sub">
-                Total validated submissions scheduled.
-              </p>
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Queue</p>
+                <h2 class="panel-title">Danh sach submissions</h2>
+              </div>
             </div>
 
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Completed
-              </p>
-              <h3
-                class="mt-3 text-3xl font-extrabold tracking-tight text-success"
-              >
-                27
-              </h3>
-              <p class="mt-4 text-sm text-text-sub">Finished grading jobs.</p>
-            </div>
-
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Processing
-              </p>
-              <h3 class="mt-3 text-3xl font-extrabold tracking-tight text-info">
-                6
-              </h3>
-              <p class="mt-4 text-sm text-text-sub">
-                Currently running on active workers.
-              </p>
-            </div>
-
-            <div
-              class="rounded-2xl border border-line bg-card-bg p-5 shadow-soft"
-            >
-              <p
-                class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400"
-              >
-                Failed
-              </p>
-              <h3
-                class="mt-3 text-3xl font-extrabold tracking-tight text-danger"
-              >
-                2
-              </h3>
-              <p class="mt-4 text-sm text-text-sub">
-                Compile or system failures needing review.
-              </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>ZIP</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="submission : ${submissions}">
+                    <td class="data-main" th:text="${submission.studentId}">SE16001</td>
+                    <td class="mono" th:text="${submission.fileName}">file.zip</td>
+                    <td th:text="${submission.submittedAt}">date</td>
+                    <td th:text="${submission.statusLabel}">DONE</td>
+                    <td th:text="${submission.score == null ? '-' : #numbers.formatDecimal(submission.score, 1, 1)}">8.5</td>
+                    <td th:text="${submission.remarks == null || submission.remarks.isBlank() ? '-' : submission.remarks}">-</td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(submissions)}">
+                    <td colspan="6" class="empty-state">Chua co submission.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
-          <!-- Progress + Workers -->
-          <section class="grid grid-cols-1 gap-8 2xl:grid-cols-[1.1fr_1.9fr]">
-            <!-- Left -->
-            <div class="space-y-8">
-              <section
-                class="rounded-2xl border border-line bg-card-bg shadow-soft"
-              >
-                <div class="border-b border-line px-6 py-5">
-                  <h3 class="text-lg font-extrabold tracking-tight">
-                    Batch Progress
-                  </h3>
-                  <p class="mt-1 text-sm text-text-sub">
-                    Overall grading progress and queue status.
-                  </p>
-                </div>
-
-                <div class="p-6 space-y-6">
-                  <div>
-                    <div class="mb-2 flex items-center justify-between">
-                      <p class="text-sm font-semibold">Overall Progress</p>
-                      <span class="text-sm font-bold text-primary">60%</span>
-                    </div>
-                    <div
-                      class="h-3 w-full overflow-hidden rounded-full bg-slate-200"
-                    >
-                      <div
-                        class="h-full rounded-full bg-primary"
-                        style="width: 60%"
-                      ></div>
-                    </div>
-                    <p class="mt-2 text-xs text-text-sub">
-                      27 of 45 submissions have completed grading.
-                    </p>
-                  </div>
-
-                  <div class="grid grid-cols-2 gap-4">
-                    <div class="rounded-xl border border-line p-4">
-                      <p
-                        class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
-                      >
-                        Success / Fail
-                      </p>
-                      <p class="mt-2 text-sm font-semibold">27 / 2</p>
-                    </div>
-
-                    <div class="rounded-xl border border-line p-4">
-                      <p
-                        class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400"
-                      >
-                        ETA
-                      </p>
-                      <p class="mt-2 text-sm font-semibold">~ 4 minutes</p>
-                    </div>
-                  </div>
-
-                  <div class="rounded-2xl border border-line bg-slate-50 p-4">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <p class="text-sm font-bold">Auto-refresh</p>
-                        <p class="mt-1 text-xs text-text-sub">
-                          Refresh grading queue every 10 seconds.
-                        </p>
-                      </div>
-                      <span
-                        class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-success"
-                      >
-                        ON
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <button
-                      class="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-slate-50"
-                    >
-                      <span class="material-symbols-outlined text-[20px]"
-                        >refresh</span
-                      >
-                      Refresh Now
-                    </button>
-
-                    <a
-                      href="/exports"
-                      class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary-dark"
-                    >
-                      <span class="material-symbols-outlined text-[20px]"
-                        >download</span
-                      >
-                      Go to Exports
-                    </a>
-                  </div>
-                </div>
-              </section>
-
-              <section
-                class="rounded-2xl border border-line bg-card-bg shadow-soft"
-              >
-                <div class="border-b border-line px-6 py-5">
-                  <h3 class="text-lg font-extrabold tracking-tight">
-                    Worker Overview
-                  </h3>
-                  <p class="mt-1 text-sm text-text-sub">
-                    Illustrative view of parallel grading workers.
-                  </p>
-                </div>
-
-                <div class="p-6 space-y-4">
-                  <div class="rounded-xl border border-line p-4">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <p class="text-sm font-bold">Worker #1</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          SE16004_submission.zip
-                        </p>
-                      </div>
-                      <span
-                        class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info"
-                      >
-                        RUNNING
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="rounded-xl border border-line p-4">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <p class="text-sm font-bold">Worker #2</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          SE16009_submission.zip
-                        </p>
-                      </div>
-                      <span
-                        class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info"
-                      >
-                        RUNNING
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="rounded-xl border border-line p-4">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <p class="text-sm font-bold">Worker #3</p>
-                        <p class="mt-1 text-xs text-text-sub font-mono">
-                          SE16013_submission.zip
-                        </p>
-                      </div>
-                      <span
-                        class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase text-slate-600"
-                      >
-                        IDLE
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </section>
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Flags</p>
+                <h2 class="panel-title">Danh sach plagiarism flag</h2>
+              </div>
             </div>
 
-            <!-- Right Queue Table -->
-            <div
-              class="rounded-2xl border border-line bg-card-bg shadow-soft overflow-hidden"
-            >
-              <div
-                class="flex flex-col gap-4 border-b border-line px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <h3 class="text-lg font-extrabold tracking-tight">
-                    Grading Queue
-                  </h3>
-                  <p class="mt-1 text-sm text-text-sub">
-                    Per-submission grading status and retry actions.
-                  </p>
-                </div>
-
-                <div class="flex flex-wrap gap-3">
-                  <select
-                    class="rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                  >
-                    <option selected>All Status</option>
-                    <option>QUEUED</option>
-                    <option>RUNNING</option>
-                    <option>DONE</option>
-                    <option>FAILED_COMPILE</option>
-                    <option>FAILED_SYSTEM</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="min-w-full text-left">
-                  <thead class="bg-slate-50">
-                    <tr>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Student ID
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Current Status
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Score
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Start Time
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        End Time
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500"
-                      >
-                        Duration
-                      </th>
-                      <th
-                        class="px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-500 text-right"
-                      >
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody class="divide-y divide-line">
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5 text-sm font-bold">SE16001</td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase text-success"
-                        >
-                          DONE
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-sm font-semibold">8.5 / 10</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">10:12</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">10:15</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">3m</td>
-                      <td class="px-6 py-5 text-right">
-                        <a
-                          href="/report"
-                          class="text-sm font-bold text-primary hover:text-primary-dark"
-                        >
-                          View
-                        </a>
-                      </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5 text-sm font-bold">SE16004</td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase text-info"
-                        >
-                          RUNNING
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub">—</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">10:16</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">—</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">1m 20s</td>
-                      <td class="px-6 py-5 text-right">
-                        <span class="text-sm font-bold text-slate-400"
-                          >In Progress</span
-                        >
-                      </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5 text-sm font-bold">SE16007</td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase text-slate-600"
-                        >
-                          QUEUED
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub">—</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">—</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">—</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">Pending</td>
-                      <td class="px-6 py-5 text-right">
-                        <span class="text-sm font-bold text-slate-400"
-                          >Waiting</span
-                        >
-                      </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5 text-sm font-bold">SE16003</td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase text-danger"
-                        >
-                          FAILED_COMPILE
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub">—</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">10:08</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">10:09</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">1m</td>
-                      <td class="px-6 py-5 text-right">
-                        <button
-                          class="text-sm font-bold text-primary hover:text-primary-dark"
-                        >
-                          Retry
-                        </button>
-                      </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-5 text-sm font-bold">SE16014</td>
-                      <td class="px-6 py-5">
-                        <span
-                          class="inline-flex rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold uppercase text-danger"
-                        >
-                          FAILED_SYSTEM
-                        </span>
-                      </td>
-                      <td class="px-6 py-5 text-sm text-text-sub">—</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">10:03</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">10:04</td>
-                      <td class="px-6 py-5 text-sm text-text-sub">1m</td>
-                      <td class="px-6 py-5 text-right">
-                        <button
-                          class="text-sm font-bold text-primary hover:text-primary-dark"
-                        >
-                          Retry
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div
-                class="flex items-center justify-between border-t border-line bg-slate-50/70 px-6 py-4"
-              >
-                <p class="text-xs font-medium text-text-sub">
-                  Showing <span class="font-bold text-text-main">5</span> of
-                  <span class="font-bold text-text-main">45</span> grading jobs
-                </p>
-
-                <div class="flex gap-2">
-                  <button
-                    class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-slate-400 cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-text-main transition hover:bg-slate-100"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Left</th>
+                    <th>Right</th>
+                    <th>Similarity</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="flag : ${plagiarismFlags}">
+                    <td th:text="${flag.leftStudentId}">A</td>
+                    <td th:text="${flag.rightStudentId}">B</td>
+                    <td th:text="${flag.similarityPercent + '%'}">90%</td>
+                    <td th:text="${flag.status}">BLOCKED</td>
+                    <td th:text="${flag.notes == null || flag.notes.isBlank() ? '-' : flag.notes}">-</td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(plagiarismFlags)}">
+                    <td colspan="5" class="empty-state">Khong co plagiarism flag.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
         </main>
       </div>
     </div>
+
+    <script th:inline="javascript">
+      const assignmentId = [[${assignment.id}]];
+      const batchMessage = document.getElementById("batch-message");
+      const runAssignmentPlagiarism = document.getElementById("run-assignment-plagiarism");
+      const startBatchGrading = document.getElementById("start-batch-grading");
+
+      if (runAssignmentPlagiarism) {
+        runAssignmentPlagiarism.addEventListener("click", async () => {
+          try {
+            batchMessage.textContent = "Dang chay plagiarism...";
+            const response = await fetch(`/api/plagiarism/assignments/${assignmentId}/run`, {
+              method: "POST",
+            });
+            const body = await response.json();
+            if (!response.ok) {
+              throw new Error(body.message || "Khong the chay plagiarism.");
+            }
+            batchMessage.textContent = body.message || "Da chay plagiarism.";
+            window.location.reload();
+          } catch (error) {
+            batchMessage.textContent = error.message || "Khong the chay plagiarism.";
+          }
+        });
+      }
+
+      if (startBatchGrading) {
+        startBatchGrading.addEventListener("click", async () => {
+          try {
+            batchMessage.textContent = "Dang chay batch grading...";
+            const response = await fetch(`/api/assignments/${assignmentId}/batch/start`, {
+              method: "POST",
+            });
+            const body = await response.json();
+            if (!response.ok) {
+              throw new Error(body.message || "Khong the start batch grading.");
+            }
+            batchMessage.textContent = body.message || "Da chay batch grading.";
+            window.location.reload();
+          } catch (error) {
+            batchMessage.textContent = error.message || "Khong the start batch grading.";
+          }
+        });
+      }
+    </script>
   </body>
 </html>

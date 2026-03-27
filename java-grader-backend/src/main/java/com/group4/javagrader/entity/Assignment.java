@@ -13,6 +13,8 @@ public class Assignment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String assignmentCode;
+
     private String name;
 
     private String semester;
@@ -23,9 +25,17 @@ public class Assignment {
     @Column(length = 2000)
     private String description;
 
+    private String descriptionFileName;
+
     private String normalizationRules;
 
     private int plagiarismThreshold;
+
+    private double logicWeight;
+
+    private double oopWeight;
+
+    private String ruleConfigFileName;
 
     private Instant createdAt;
 
@@ -55,6 +65,14 @@ public class Assignment {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getAssignmentCode() {
+        return assignmentCode;
+    }
+
+    public void setAssignmentCode(String assignmentCode) {
+        this.assignmentCode = assignmentCode;
     }
 
     public String getName() {
@@ -89,6 +107,14 @@ public class Assignment {
         this.description = description;
     }
 
+    public String getDescriptionFileName() {
+        return descriptionFileName;
+    }
+
+    public void setDescriptionFileName(String descriptionFileName) {
+        this.descriptionFileName = descriptionFileName;
+    }
+
     public String getNormalizationRules() {
         return normalizationRules;
     }
@@ -103,6 +129,30 @@ public class Assignment {
 
     public void setPlagiarismThreshold(int plagiarismThreshold) {
         this.plagiarismThreshold = plagiarismThreshold;
+    }
+
+    public double getLogicWeight() {
+        return logicWeight;
+    }
+
+    public void setLogicWeight(double logicWeight) {
+        this.logicWeight = logicWeight;
+    }
+
+    public double getOopWeight() {
+        return oopWeight;
+    }
+
+    public void setOopWeight(double oopWeight) {
+        this.oopWeight = oopWeight;
+    }
+
+    public String getRuleConfigFileName() {
+        return ruleConfigFileName;
+    }
+
+    public void setRuleConfigFileName(String ruleConfigFileName) {
+        this.ruleConfigFileName = ruleConfigFileName;
     }
 
     public Instant getCreatedAt() {

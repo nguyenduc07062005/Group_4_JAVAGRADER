@@ -1,254 +1,83 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Login - Java Code Grader</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-      rel="stylesheet"
-    />
-
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              primary: "#4F46E5",
-              "primary-dark": "#3730A3",
-              "page-bg": "#F7F8FA",
-              "card-bg": "#FFFFFF",
-              "text-main": "#0F172A",
-              "text-sub": "#64748B",
-              line: "#E5E7EB",
-              success: "#059669",
-              danger: "#DC2626",
-            },
-            fontFamily: {
-              sans: ["Inter", "sans-serif"],
-            },
-            boxShadow: {
-              soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
-            },
-            borderRadius: {
-              xl: "14px",
-              "2xl": "18px",
-            },
-          },
-        },
-      };
-    </script>
-
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-      }
-      .material-symbols-outlined {
-        font-variation-settings:
-          "FILL" 0,
-          "wght" 500,
-          "GRAD" 0,
-          "opsz" 24;
-      }
-    </style>
-  </head>
-
-  <body class="bg-page-bg text-text-main">
-    <div class="min-h-screen grid lg:grid-cols-2">
-      <!-- Left Branding Panel -->
-      <section
-        class="hidden lg:flex flex-col justify-between bg-slate-950 text-white p-10"
-      >
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="fragments/head :: appHead('Teacher Sign In')"></head>
+  <body>
+    <div class="login-shell">
+      <section class="login-brand">
         <div>
-          <div class="flex items-center gap-3 mb-10">
-            <div
-              class="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shadow-lg"
-            >
-              <span class="material-symbols-outlined text-white">terminal</span>
-            </div>
-            <div>
-              <h1 class="text-xl font800 font-extrabold tracking-tight">
-                Java Code Grader
-              </h1>
-              <p class="text-sm text-slate-400">
-                Teacher-only grading workspace
-              </p>
-            </div>
+          <div class="sidebar-brand">
+            <span class="sidebar-brand-mark">
+              <span class="material-symbols-outlined">terminal</span>
+            </span>
+            <span>
+              <span class="sidebar-brand-title">Java Code Grader</span>
+              <span class="sidebar-brand-copy">Teacher-only workspace for Java Core and OOP grading.</span>
+            </span>
           </div>
 
-          <div class="max-w-xl">
-            <p
-              class="inline-flex items-center gap-2 rounded-full border border-slate-800 px-3 py-1 text-xs text-slate-300 mb-6"
-            >
-              <span class="material-symbols-outlined text-base">school</span>
-              Java Core & OOP assessment
-            </p>
-
-            <h2 class="text-4xl font-extrabold leading-tight tracking-tight">
-              Grade Java submissions faster, cleaner, and with fewer headaches.
-            </h2>
-
-            <p class="mt-5 text-slate-400 text-base leading-7">
-              Manage assignments, upload ZIP submissions, run plagiarism checks,
-              monitor batch grading, and review detailed reports in one
-              teacher-focused system.
-            </p>
-          </div>
+          <p class="eyebrow" style="margin-top: 2rem; color: rgba(244, 239, 229, 0.72);">Academic operations console</p>
+          <h1>Grade submissions with one clear teacher workflow.</h1>
+          <p>
+            Sign in to manage assignments, review submission intake, run plagiarism checks, monitor assignment-based
+            batch grading, and inspect detailed reports and exports.
+          </p>
         </div>
 
-        <div class="grid grid-cols-3 gap-4 max-w-2xl">
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <p
-              class="text-xs uppercase tracking-wider text-slate-500 font-bold"
-            >
-              Mode
-            </p>
-            <p class="mt-2 text-sm font-semibold">JAVA_CORE / OOP</p>
+        <div class="meta-row">
+          <div class="meta-card">
+            <span class="sidebar-kicker">Stack</span>
+            <strong>Spring MVC + Thymeleaf</strong>
           </div>
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <p
-              class="text-xs uppercase tracking-wider text-slate-500 font-bold"
-            >
-              Workflow
-            </p>
-            <p class="mt-2 text-sm font-semibold">Upload → Validate → Grade</p>
+          <div class="meta-card">
+            <span class="sidebar-kicker">Flow</span>
+            <strong>Criteria -> Gate -> Batch</strong>
           </div>
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <p
-              class="text-xs uppercase tracking-wider text-slate-500 font-bold"
-            >
-              Reports
-            </p>
-            <p class="mt-2 text-sm font-semibold">CSV / PDF Export</p>
+          <div class="meta-card">
+            <span class="sidebar-kicker">Outputs</span>
+            <strong>CSV / PDF / XLSX</strong>
           </div>
         </div>
       </section>
 
-      <!-- Right Login Panel -->
-      <section class="flex items-center justify-center p-6 sm:p-10">
-        <div class="w-full max-w-md">
-          <!-- Mobile Brand -->
-          <div class="flex lg:hidden items-center gap-3 mb-8">
-            <div
-              class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center"
-            >
-              <span class="material-symbols-outlined text-white">terminal</span>
-            </div>
-            <div>
-              <h1 class="text-lg font-extrabold tracking-tight">
-                Java Code Grader
-              </h1>
-              <p class="text-xs text-text-sub">
-                Teacher-only grading workspace
-              </p>
-            </div>
-          </div>
+      <section class="login-panel">
+        <div class="login-card">
+          <p class="mini-kicker">Teacher access</p>
+          <h2 class="login-title">Sign in</h2>
+          <p class="login-copy">
+            Enter your lecturer account to continue into the grading workspace.
+          </p>
 
-          <div
-            class="rounded-2xl border border-line bg-card-bg shadow-soft p-8"
-          >
-            <div class="mb-8">
-              <h2 class="text-3xl font-extrabold tracking-tight">Sign in</h2>
-              <p class="mt-2 text-sm text-text-sub">
-                Enter your teacher account to continue.
-              </p>
+          <form class="login-form" action="/">
+            <div class="field">
+              <label class="field-label" for="email">Email</label>
+              <input id="email" name="email" type="email" class="input" placeholder="teacher@university.edu" />
             </div>
 
-            <form class="space-y-5" action="/">
-              <div>
-                <label class="block text-sm font-semibold mb-2" for="email"
-                  >Email</label
-                >
-                <div class="relative">
-                  <span
-                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]"
-                  >
-                    mail
-                  </span>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="teacher@university.edu"
-                    class="w-full rounded-xl border border-line bg-white pl-11 pr-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                  />
-                </div>
+            <div class="field">
+              <div class="status-line">
+                <label class="field-label" for="password">Password</label>
+                <a href="#" class="muted-link">Forgot password?</a>
               </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <label class="block text-sm font-semibold" for="password"
-                    >Password</label
-                  >
-                  <a
-                    href="#"
-                    class="text-xs font-semibold text-primary hover:text-primary-dark"
-                  >
-                    Forgot password?
-                  </a>
-                </div>
-                <div class="relative">
-                  <span
-                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]"
-                  >
-                    lock
-                  </span>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="Enter your password"
-                    class="w-full rounded-xl border border-line bg-white pl-11 pr-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-                  />
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between pt-1">
-                <label
-                  class="inline-flex items-center gap-2 text-sm text-text-sub"
-                >
-                  <input
-                    type="checkbox"
-                    class="rounded border-line text-primary focus:ring-primary"
-                  />
-                  Remember me
-                </label>
-
-                <span
-                  class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
-                >
-                  <span class="material-symbols-outlined text-base"
-                    >verified_user</span
-                  >
-                  Teacher Access
-                </span>
-              </div>
-
-              <button
-                type="submit"
-                class="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white transition hover:bg-primary-dark shadow-lg shadow-indigo-200"
-              >
-                Sign in
-              </button>
-            </form>
-
-            <div
-              class="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3"
-            >
-              <p class="text-xs leading-6 text-indigo-700">
-                This system is intended for lecturers to manage assignments,
-                submission validation, plagiarism checking, batch grading, and
-                detailed result reports.
-              </p>
+              <input id="password" name="password" type="password" class="input" placeholder="Enter your password" />
             </div>
+
+            <div class="status-line">
+              <label class="data-sub">
+                <input type="checkbox" />
+                <span>Remember me</span>
+              </label>
+              <span class="pill pill--success">Teacher only</span>
+            </div>
+
+            <button type="submit" class="button button--primary">
+              <span class="material-symbols-outlined">login</span>
+              <span>Enter workspace</span>
+            </button>
+          </form>
+
+          <div class="login-footer">
+            This system is organized around assignment workspaces so the teacher can move from criteria to reports
+            without leaving the academic context of the assignment.
           </div>
         </div>
       </section>

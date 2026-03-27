@@ -1,6 +1,7 @@
 package com.group4.javagrader.web;
 
 import com.group4.javagrader.dto.PlagiarismFlagDto;
+import com.group4.javagrader.dto.PlagiarismRunResultDto;
 import com.group4.javagrader.dto.PlagiarismReviewRequest;
 import com.group4.javagrader.entity.PlagiarismStatus;
 import com.group4.javagrader.service.PlagiarismService;
@@ -25,8 +26,15 @@ public class PlagiarismController {
 
     @GetMapping("/flags")
     @Operation(summary = "List plagiarism flags")
-    public List<PlagiarismFlagDto> listFlags(@RequestParam(required = false) PlagiarismStatus status) {
-        return plagiarismService.listFlags(status);
+    public List<PlagiarismFlagDto> listFlags(@RequestParam(required = false) Long assignmentId,
+                                             @RequestParam(required = false) PlagiarismStatus status) {
+        return plagiarismService.listFlags(assignmentId, status);
+    }
+
+    @PostMapping("/assignments/{assignmentId}/run")
+    @Operation(summary = "Run plagiarism check for an assignment")
+    public PlagiarismRunResultDto runCheck(@PathVariable Long assignmentId) {
+        return plagiarismService.runCheck(assignmentId);
     }
 
     @PatchMapping("/flags/{id}/review")

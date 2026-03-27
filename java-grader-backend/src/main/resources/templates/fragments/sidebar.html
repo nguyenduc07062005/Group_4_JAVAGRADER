@@ -1,0 +1,68 @@
+<header th:fragment="appSidebar(activeSection)" xmlns:th="http://www.thymeleaf.org" class="app-topbar">
+  <div class="topbar-inner">
+    <div class="topbar-main">
+      <a href="/" class="topbar-brand">
+        <span class="topbar-brand-mark">
+          <span class="material-symbols-outlined">terminal</span>
+        </span>
+        <span class="topbar-brand-text">
+          <span class="topbar-brand-title">Java Code Grader</span>
+          <span class="topbar-brand-copy">Giao dien cham bai don gian, di theo tung buoc.</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="/assignments" class="button button--ghost">
+          <span class="material-symbols-outlined">list_alt</span>
+          <span>Assignments</span>
+        </a>
+        <a href="/assignments/new" class="button button--primary">
+          <span class="material-symbols-outlined">add</span>
+          <span>Tao assignment</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="topbar-secondary">
+      <nav class="topbar-nav nav-list">
+        <a
+          href="/"
+          class="nav-link"
+          th:classappend="${activeSection == 'dashboard'} ? ' is-active' : ''"
+        >
+          <span class="material-symbols-outlined">space_dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="/assignments"
+          class="nav-link"
+          th:classappend="${activeSection == 'assignments'} ? ' is-active' : ''"
+        >
+          <span class="material-symbols-outlined">assignment</span>
+          <span>Assignments</span>
+        </a>
+        <a
+          href="/plagiarism"
+          class="nav-link"
+          th:classappend="${activeSection == 'plagiarism'} ? ' is-active' : ''"
+        >
+          <span class="material-symbols-outlined">rule</span>
+          <span>Plagiarism</span>
+        </a>
+        <a
+          href="/exports"
+          class="nav-link"
+          th:classappend="${activeSection == 'exports'} ? ' is-active' : ''"
+        >
+          <span class="material-symbols-outlined">download</span>
+          <span>Exports</span>
+        </a>
+      </nav>
+
+      <p class="topbar-flow">
+        Flow:
+        <span class="mono">Assignments -&gt; Detail -&gt; Upload -&gt; Batch -&gt; Plagiarism -&gt; Export</span>
+      </p>
+    </div>
+  </div>
+</header>
